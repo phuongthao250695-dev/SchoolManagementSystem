@@ -1,0 +1,106 @@
+/* =========================================================
+   Pagination dùng chung - components/common/pagination
+   Dùng lại biến theme trong custom.css (:root)
+   ========================================================= */
+
+/* ---------------------------------------------------------
+   Thanh phân trang (footer của panel-card)
+   --------------------------------------------------------- */
+.pagination-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+    padding: 1rem 1.5rem;
+    border-top: 1px solid #eef0f5;
+}
+
+.pagination-summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.25rem;
+    font-size: 0.875rem;
+    color: #6b7280;
+}
+
+.pagination-per-page {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+}
+
+.pagination-per-page .form-select {
+    width: auto;
+    border-radius: 0.5rem;
+}
+
+.pagination-info strong {
+    font-weight: 600;
+    color: var(--sidebar-bg);
+}
+
+/* ---------------------------------------------------------
+   Danh sách trang (Bootstrap .pagination) - đồng bộ màu với theme
+   --------------------------------------------------------- */
+.pagination-bar .pagination {
+    --bs-pagination-color: var(--sidebar-bg);
+    --bs-pagination-border-color: #eef0f5;
+    --bs-pagination-border-radius: 0.5rem;
+    --bs-pagination-hover-color: var(--sidebar-active-bg);
+    --bs-pagination-hover-bg: rgba(61, 90, 241, 0.08);
+    --bs-pagination-hover-border-color: #eef0f5;
+    --bs-pagination-focus-color: var(--sidebar-active-bg);
+    --bs-pagination-focus-bg: rgba(61, 90, 241, 0.08);
+    --bs-pagination-focus-box-shadow: 0 0 0 0.2rem rgba(61, 90, 241, 0.25);
+    --bs-pagination-active-bg: var(--sidebar-active-bg);
+    --bs-pagination-active-border-color: var(--sidebar-active-bg);
+    --bs-pagination-disabled-color: #9ca3af;
+    --bs-pagination-disabled-border-color: #eef0f5;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    margin-bottom: 0;
+}
+
+.pagination-bar .page-item .page-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    min-width: 2rem;
+    margin-left: 0;
+    font-weight: 500;
+    border-radius: var(--bs-pagination-border-radius);
+}
+
+.pagination-bar .page-item.active .page-link {
+    box-shadow: 0 2px 8px rgba(61, 90, 241, 0.3);
+}
+
+/* ---------------------------------------------------------
+   Responsive
+   --------------------------------------------------------- */
+
+/* Mobile: xếp dọc, chỉ giữ Previous - trang hiện tại - Next */
+@media (max-width: 575.98px) {
+    .pagination-bar {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 1rem;
+    }
+
+    .pagination-summary {
+        justify-content: space-between;
+    }
+
+    .pagination-bar .pagination {
+        justify-content: center;
+    }
+
+    .pagination-bar .pagination-number:not(.active),
+    .pagination-bar .pagination-ellipsis {
+        display: none;
+    }
+}

@@ -1,0 +1,64 @@
+<?php
+
+use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\Users\UserController;
+use Illuminate\Support\Facades\Route;
+
+use Illuminate\Support\Facades\Mail;
+
+Route::view('/', 'welcome')->name('home');
+
+/*
+|--------------------------------------------------------------------------
+| Guest routes - chỉ dành cho người CHƯA đăng nhập
+|--------------------------------------------------------------------------
+| User đã đăng nhập mà vào /login hoặc /register sẽ bị chuyển về dashboard.
+*/
+Route::middleware('guest')->group(function () {
+    Route::get('register', [RegisterController::class, 'create'])->name('register');
+    Route::post('register', [RegisterController::class, 'store']);
+
+    Route::get('login', [LoginController::class, 'create'])->name('login');
+    Route::post('login', [LoginController::class, 'store']); // trước khi submit login middleware check xem user đă đăng nhập chưa nếu chưa thì thực hiện function store (login), nếu đã đăng nhập rồi thì chuyển về dashboard.
+});
+
+/*
+|--------------------------------------------------------------------------
+| Authenticated routes - phải đăng nhập (Authentication)
+|--------------------------------------------------------------------------
+| Chưa đăng nhập sẽ bị redirect về /login (hoặc 401 nếu request JSON).
+*/
+Route::middleware('auth')->group(function () {
+    Route::post('logout', [LoginController::class, 'destroy'])->name('logout');
+
+    Route::view('dashboard', 'dashboard')->name('dashboard'); // middleware auth check user chưa đăng nhập mà vào dashboard sẽ chuyển đến login
+
+    /*
+    | Admin routes - phải đăng nhập VÀ có role admin (Authorization)
+    | Không đủ quyền sẽ nhận 403 Forbidden.
+    */
+    Route::middleware('role:admin')
+        // ->name('admin.')
+        ->group(function () {
+            // Route::view('/', 'admin.dashboard')->name('dashboard');
+            Route::any('users', [UserController::class, 'index'])->name('users');
+            Route::post('users/search', [UserController::class, 'search'])->name('users/search');
+            Route::get('users/create', [UserController::class, 'create'])->name('users/create');
+            Route::post('users/store', [UserController::class, 'store'])->name('users/store');
+            // GET: quay lại màn hình edit khi update bị lỗi validate (redirect luôn là GET)
+            Route::match(['get', 'post'], 'users/edit', [UserController::class, 'edit'])->name('users/edit');
+            Route::post('users/update', [UserController::class, 'update'])->name('users/update');
+        });
+});
+
+
+// Test Send Mail
+Route::get('/test-mail', function () {
+    Mail::raw('Hello! Test email from Laravel 13', function ($message) {
+        $message->to('phuongthao250695@gmail.com')
+                ->subject('Laravel 13 Test Email');
+    });
+
+    return 'Email sent successfully!';
+});

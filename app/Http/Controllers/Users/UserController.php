@@ -1,0 +1,225 @@
+<?php
+
+namespace App\Http\Controllers\Users;
+
+use App\Enums\UserRole;
+use App\Models\User;
+use App\Models\Teacher;
+use App\Models\SearchHistory;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Users\CreateUserRequest;
+use App\Http\Requests\Users\UpdateUserRequest;
+use App\Events\UserRegistered;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\View\View;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\Crypt;
+use InvalidArgumentException;
+use Throwable;
+
+class UserController extends Controller
+{
+    protected $users;
+
+    private const SORTABLE_COLUMNS = [
+        'name'             => 'u.name',
+        'email'            => 'u.email',
+        'role'             => 'u.role',
+        'status'           => 'u.status',
+        'teacher_code'     => 't.teacher_code',
+        'employment_date'  => 't.employment_date',
+    ];
+
+    public function __construct()
+    {
+        $this->users = new User();
+    }
+    /**
+     * List user
+     */
+    public function index(Request $request): View|RedirectResponse
+    {
+        // search conditions
+        $searchHistory = new SearchHistory();
+        $params = $searchHistory->getSearchConditions(request()->route()->getName());
+        $users = $this->paginateUsers($params, $request);
+
+        // ?page vượt quá trang cuối -> về trang cuối
+        if ($redirect = $this->redirectIfPageOutOfRange($users)) {
+            return $redirect;
+        }
+
+        return view('users.index', [
+            'search' => $params,
+            'users' => $users,
+        ]);
+    }
+    /**
+     * search user (AJAX)
+     */
+    public function search(Request $request): JsonResponse
+    {
+        $params = $request->post();
+
+        try {
+            $searchHistory = new SearchHistory();
+            $searchHistory->saveSearchConditions('users', $params);
+            $users = $this->paginateUsers($params, $request);
+
+            return response()->json([
+                'success' => true,
+                'total'   => $users->total(),
+                'message' => $users->total() === 0 ? 'No users found.' : null,
+                'url'     => $users->url(1),
+                'html'    => view('users.partials.user-list', ['users' => $users])->render(),
+            ]);
+        } catch (Throwable $e) {
+            report($e);
+
+            return response()->json([
+                'success' => false,
+                'message' => __('custom.error_processing'),
+            ], 500);
+        }
+    }
+
+    /**
+     * Lấy danh sách user có phân trang.
+     *
+     * @param  array<string, mixed>  $params
+     */
+    private function paginateUsers(array $params, Request $request): LengthAwarePaginator
+    {
+        $perPage = $this->resolvePerPage($request);
+        $sort = $this->resolveSort($request, self::SORTABLE_COLUMNS);
+
+        return $this->users->paginateListUser($params, $perPage, $sort['column'], $sort['direction'])
+            ->withPath(route('users'))
+            ->appends($this->paginationQuery($params, $perPage) + $this->sortQuery($sort));
+    }
+
+    /**
+     * Create User View
+     */
+    public function create(Request $request): View
+    {
+        return view('users.create');
+    }
+
+    public function store(CreateUserRequest $request): RedirectResponse
+    {
+        DB::beginTransaction();
+
+        try {
+            $res = $this->users->insert($request->post());
+
+            if ($res === false || !isset($res['user'])) {
+                throw new InvalidArgumentException('Unable to create user.');
+            }
+
+            $user = $res['user'];
+            $password = $res['password'] ?? '';
+            $teacher = new Teacher();
+            $res = $teacher->insert($user->id, $user->name, $request->post());
+
+            if ($res === false) {
+                throw new InvalidArgumentException('Unable to create teacher.');
+            }
+
+            DB::commit();
+
+            // sent email to new user
+            event(new UserRegistered($user, $password));
+
+            return redirect()->route('users')->with('status', 'User created successfully.');
+
+        } catch (InvalidArgumentException $e) {
+            DB::rollBack();
+            report($e);
+
+            return redirect()->route('users/create')->withInput()->with('error', $e->getMessage());
+
+        } catch (Throwable $e) {
+            DB::rollBack();
+            report($e);
+
+            return redirect()->route('users/create')->withInput()->with('error', __('custom.error_processing'));
+        }
+    }
+
+    /**
+     * Create User View
+     */
+    public function edit(Request $request): View|RedirectResponse
+    {
+        $request->validate([
+            'id' => 'required|integer',
+        ]);
+
+        $id = $request->input('id');
+
+        // get user Infomation
+        $user = $this->users->getUserDetail($id);
+
+        if (empty($user)) {
+            return redirect()->route('users')->with('error', 'User not found.');
+        }
+
+        return view('users.edit', $user);
+    }
+
+    /**
+     * Update user + teacher (chưa có teacher thì insert mới)
+     */
+    public function update(UpdateUserRequest $request): RedirectResponse
+    {
+        $id = (int) $request->input('id');
+        $params = $request->validated();
+
+        DB::beginTransaction();
+
+        try {
+            $user = $this->users->updateUser($id, $params);
+
+            if ($user === false) {
+                throw new InvalidArgumentException('Unable to update user.');
+            }
+
+            // teachers.full_name = users.name, tìm teacher theo users.id
+            $teacher = new Teacher();
+
+            if ($teacher->getByUserId($user->id)) {
+                $res = $teacher->updateByUserId($user->id, $user->name, $params);
+            } else {
+                $res = $teacher->insert($user->id, $user->name, $params);
+            }
+
+            if ($res === false) {
+                throw new InvalidArgumentException('Unable to update teacher.');
+            }
+
+            DB::commit();
+
+            return redirect()->route('users')->with('status', 'User updated successfully.');
+
+        } catch (InvalidArgumentException $e) {
+            DB::rollBack();
+            report($e);
+
+            return redirect()->route('users/edit', ['id' => $id])->withInput()->with('error', $e->getMessage());
+
+        } catch (Throwable $e) {
+            DB::rollBack();
+            report($e);
+
+            return redirect()->route('users/edit', ['id' => $id])->withInput()->with('error', __('custom.error_processing'));
+        }
+    }
+
+}
