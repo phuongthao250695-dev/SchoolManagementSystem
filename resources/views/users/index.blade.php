@@ -86,6 +86,9 @@
             </div>
         </div>
     </section>
+
+    {{-- Popup confirm dùng chung (nút Delete trong user-list) - đặt ngoài #userListContent vì vùng này được nạp lại bằng AJAX --}}
+    @include('components.common.confirm-popup')
 @endsection
 
 @push('scripts')

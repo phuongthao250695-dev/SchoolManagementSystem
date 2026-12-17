@@ -43,9 +43,24 @@
                         </form>
                     </td>
                     <td class="text-center">
-                        <button type="button" class="btn btn-sm btn-outline-danger" title="Delete" aria-label="Delete {{ $user['name'] }}">
-                            <i class="bi bi-trash3"></i>
-                        </button>
+                        {{-- Xóa: mở popup confirm (components/common/confirm-popup), đồng ý mới submit form --}}
+                        <form action="{{ route('users/delete') }}" method="POST" class="d-inline">
+                            @csrf
+                            <input type="hidden" name="id" value="{{ $user['id'] }}">
+                            {{-- Giữ per_page + sort khi quay lại danh sách (trang 1) sau khi xóa --}}
+                            <input type="hidden" name="{{ config('pagination.per_page_param') }}" value="{{ $users->perPage() }}">
+                            <input type="hidden" name="sort" value="{{ request('sort') }}">
+                            <input type="hidden" name="direction" value="{{ request('direction') }}">
+                            <button type="button"
+                                    class="btn btn-sm btn-outline-danger js-confirm-popup"
+                                    title="Delete"
+                                    aria-label="Delete {{ $user['name'] }}"
+                                    data-confirm-title="Delete User"
+                                    data-confirm-message="Are you sure you want to delete user &quot;{{ $user['name'] }}&quot;?"
+                                    data-confirm-text="Delete">
+                                <i class="bi bi-trash3"></i>
+                            </button>
+                        </form>
                     </td>
                 </tr>
             @empty

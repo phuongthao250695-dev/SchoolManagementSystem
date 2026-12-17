@@ -20,6 +20,7 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\Log;
 use InvalidArgumentException;
 use Throwable;
 
@@ -219,6 +220,51 @@ class UserController extends Controller
             report($e);
 
             return redirect()->route('users/edit', ['id' => $id])->withInput()->with('error', __('custom.error_processing'));
+        }
+    }
+
+    /**
+     * Xóa user (xóa logic: users.status = 1 inactive).
+     * Xong quay về danh sách trang 1, giữ per_page + sort; điều kiện search lấy lại từ search_histories.
+     */
+    public function delete(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'id' => 'required|integer',
+        ]);
+
+        $id = (int) $request->input('id');
+        $sort = $this->resolveSort($request, self::SORTABLE_COLUMNS);
+        $redirectQuery = $this->paginationQuery([], $this->resolvePerPage($request)) + $this->sortQuery($sort);
+
+        // Không cho admin tự xóa tài khoản đang đăng nhập
+        if ($id === (int) $request->user()->id) {
+            return redirect()->route('users', $redirectQuery)->with('error', 'You cannot delete your own account.');
+        }
+
+        try {
+            $user = $this->users->deleteUser($id);
+
+            if ($user === false) {
+                throw new InvalidArgumentException('User not found.');
+            }
+
+            Log::info('User deleted (status = inactive).', [
+                'user_id'    => $user->id,
+                'deleted_by' => $request->user()->id,
+            ]);
+
+            return redirect()->route('users', $redirectQuery)->with('status', 'User deleted successfully.');
+
+        } catch (InvalidArgumentException $e) {
+            report($e);
+
+            return redirect()->route('users', $redirectQuery)->with('error', $e->getMessage());
+
+        } catch (Throwable $e) {
+            report($e);
+
+            return redirect()->route('users', $redirectQuery)->with('error', __('custom.error_processing'));
         }
     }
 
