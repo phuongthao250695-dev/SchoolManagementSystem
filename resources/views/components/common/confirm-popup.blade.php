@@ -44,9 +44,6 @@
     <div class="confirm-popup-backdrop js-confirm-popup-cancel"></div>
     <div class="confirm-popup-dialog">
         <div class="confirm-popup-body">
-            <!-- <div class="confirm-popup-icon">
-                <i class="bi bi-exclamation-triangle-fill"></i>
-            </div> -->
             <h4 id="confirmPopupTitle" class="confirm-popup-title"></h4>
             <p id="confirmPopupMessage" class="confirm-popup-message mb-0"></p>
         </div>

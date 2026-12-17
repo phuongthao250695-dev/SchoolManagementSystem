@@ -157,7 +157,7 @@ class User extends Authenticatable
         return $query;
     }
 
-     public function sortConditions($query, ?string $column = null, ?string $direction = null)
+    public function sortConditions($query, ?string $column = null, ?string $direction = null)
     {
         if (empty($column) || !in_array($direction, ['asc', 'desc'], true)) {
             return $query;

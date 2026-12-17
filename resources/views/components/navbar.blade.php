@@ -28,7 +28,7 @@
             </a>
         </li>
         <li class="nav-item">
-            <a href="#" class="nav-link sidebar-link" title="Quản lý Class">
+            <a href="{{ route('classes') }}" class="nav-link sidebar-link {{ request()->routeIs('classes', 'classes/create', 'classes/edit') ? 'active' : '' }}" title="Quản lý Class">
                 <i class="bi bi-easel2-fill"></i>
                 <span class="sidebar-link-text">Quản lý Class</span>
             </a>

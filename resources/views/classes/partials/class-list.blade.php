@@ -1,0 +1,50 @@
+<div class="table-responsive">
+    <table class="table table-hover align-middle mb-0 dashboard-table">
+        <thead>
+            <tr>
+                @include('components.common.sortable-th', ['paginator' => $classes, 'field' => 'class_code', 'label' => 'Class Code', 'class' => 'table-col-name'])
+                @include('components.common.sortable-th', ['paginator' => $classes, 'field' => 'class_name', 'label' => 'Class Name'])
+                @include('components.common.sortable-th', ['paginator' => $classes, 'field' => 'grade_level', 'label' => 'Grade Level'])
+                @include('components.common.sortable-th', ['paginator' => $classes, 'field' => 'school_year', 'label' => 'School Year'])
+                @include('components.common.sortable-th', ['paginator' => $classes, 'field' => 'teacher_code', 'label' => 'Teacher Code'])
+                @include('components.common.sortable-th', ['paginator' => $classes, 'field' => 'full_name', 'label' => 'Teacher Name'])
+                <th scope="col" class="text-center">Edit</th>
+            </tr>
+        </thead>
+        <tbody>
+            @forelse ($classes as $class)
+                <tr>
+                    <td class="fw-semibold">{{ $class['class_code'] }}</td>
+                    <td>{{ $class['class_name'] }}</td>
+                    <td>{{ $class['grade_level'] }}</td>
+                    <td>{{ $class['school_year'] }}</td>
+                    <td>{{ $class['teacher_code'] ?? '—' }}</td>
+                    <td>{{ $class['full_name'] ?? '—' }}</td>
+                    <td class="text-center">
+                        <form action="{{ route('users/edit') }}" method="POST" class="d-inline">
+                            @csrf
+                            <input type="hidden" name="id" value="{{ $class['id'] }}">
+                            <button type="submit"
+                                    class="btn btn-sm btn-outline-primary"
+                                    title="Edit"
+                                    aria-label="Edit {{ $class['class_name'] }}">
+                                <i class="bi bi-pencil-square"></i>
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            @empty
+                <tr>
+                    <td colspan="7" class="text-center text-body-secondary py-5">
+                        <i class="bi bi-people fs-1 d-block mb-2"></i>
+                        No classes found.
+                    </td>
+                </tr>
+            @endforelse
+        </tbody>
+    </table>
+</div>
+
+@include('components.common.pagination', [
+    'paginator' => $classes
+])

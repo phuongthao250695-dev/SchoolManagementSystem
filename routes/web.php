@@ -3,6 +3,7 @@
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Users\UserController;
+use App\Http\Controllers\Classes\ClassController;
 use Illuminate\Support\Facades\Route;
 
 use Illuminate\Support\Facades\Mail;
@@ -50,6 +51,8 @@ Route::middleware('auth')->group(function () {
             Route::match(['get', 'post'], 'users/edit', [UserController::class, 'edit'])->name('users/edit');
             Route::post('users/update', [UserController::class, 'update'])->name('users/update');
             Route::post('users/delete', [UserController::class, 'delete'])->name('users/delete');
+            Route::any('classes', [ClassController::class, 'index'])->name('classes');
+            Route::post('classes/search', [ClassController::class, 'search'])->name('classes/search');
         });
 });
 
