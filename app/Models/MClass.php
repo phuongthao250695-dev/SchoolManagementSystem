@@ -111,4 +111,16 @@ class MClass extends Model
             ->orderBy($column, $direction)
             ->orderBy('c.id');
     }
+
+    public function removeHomeroomTeacher(int $user_id):bool
+    {
+        DB::table('m_classes')
+            ->leftJoin('teachers', 'm_classes.homeroom_teacher_id', '=', 'teachers.id')
+            ->where('teachers.user_id', $user_id)
+            ->update([
+                'm_classes.homeroom_teacher_id' => null
+            ]);
+
+        return true;
+    }
 }

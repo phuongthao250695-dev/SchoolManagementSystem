@@ -239,6 +239,10 @@ class User extends Authenticatable
         // status không nằm trong Fillable -> dùng forceFill, nếu dùng update() giá trị sẽ bị bỏ qua
         $user->forceFill(['status' => UserStatus::inactive->value])->save();
 
+        // xóa giáo viên chủ nhiệm
+        $class = new MClass();
+        $class->removeHomeroomTeacher($user->id);
+
         return $user;
     }
 
