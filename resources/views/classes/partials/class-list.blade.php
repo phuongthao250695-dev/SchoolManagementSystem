@@ -21,9 +21,13 @@
                     <td>{{ $class['teacher_code'] ?? '—' }}</td>
                     <td>{{ $class['full_name'] ?? '—' }}</td>
                     <td class="text-center">
-                        <form action="{{ route('users/edit') }}" method="POST" class="d-inline">
+                        <form action="{{ route('classes/edit') }}" method="POST" class="d-inline">
                             @csrf
                             <input type="hidden" name="id" value="{{ $class['id'] }}">
+                            {{-- Giữ per_page + sort khi quay lại danh sách (trang 1) sau khi lưu --}}
+                            <input type="hidden" name="{{ config('pagination.per_page_param') }}" value="{{ $classes->perPage() }}">
+                            <input type="hidden" name="sort" value="{{ request('sort') }}">
+                            <input type="hidden" name="direction" value="{{ request('direction') }}">
                             <button type="submit"
                                     class="btn btn-sm btn-outline-primary"
                                     title="Edit"

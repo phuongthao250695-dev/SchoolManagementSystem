@@ -41,6 +41,59 @@ class MClass extends Model
         ]);
     }
 
+    /**
+     *
+     * @return array<string, mixed>
+     */
+    public function getClassDetail(int $id): array
+    {
+        $class = DB::table('m_classes as c')
+            ->leftJoin('teachers as t', 't.id', '=', 'c.homeroom_teacher_id')
+            ->leftJoin('users as u', 'u.id', '=', 't.user_id')
+            ->select(
+                'c.id',
+                'c.class_code',
+                'c.class_name',
+                'c.grade_level',
+                'c.homeroom_teacher_id',
+                'c.school_year',
+                't.teacher_code',
+                't.full_name',
+                't.gender',
+                't.phone',
+                't.address',
+                'u.email',
+            )
+            ->where('c.id', $id)
+            ->first();
+
+        return $class ? (array) $class : [];
+    }
+
+    /**
+     *
+     * @param  array<string, mixed>  $params
+     */
+    public function updateClass(int $id, array $params = []): MClass|false
+    {
+        $class = MClass::find($id);
+        $gradeLevel = MClassGradeLevel::tryFrom((int) ($params['grade_level'] ?? 0));
+
+        if (! $class || $gradeLevel === null) {
+            return false;
+        }
+
+        $class->update([
+            'class_code' => $params['class_code'],
+            'class_name' => $params['class_name'],
+            'grade_level' => $gradeLevel->value,
+            'homeroom_teacher_id' => $params['homeroom_teacher_id'] ?? null,
+            'school_year' => $params['school_year'],
+        ]);
+
+        return $class;
+    }
+
     public function paginateListClasses(array $params, int $perPage, ?string $sortColumn = null, ?string $sortDirection = null): LengthAwarePaginator
     {
         $query = $this->listClassesQuery();

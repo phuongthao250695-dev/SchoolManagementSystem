@@ -55,6 +55,8 @@ Route::middleware('auth')->group(function () {
             Route::post('classes/search', [MClassController::class, 'search'])->name('classes/search');
             Route::get('classes/create', [MClassController::class, 'create'])->name('classes/create');
             Route::post('classes/store', [MClassController::class, 'store'])->name('classes/store');
+            Route::match(['get', 'post'], 'classes/edit', [MClassController::class, 'edit'])->name('classes/edit');
+            Route::post('classes/update', [MClassController::class, 'update'])->name('classes/update');
             Route::post('classes/teacher-options', [MClassController::class, 'teacherOptions'])->name('classes/teacher-options');
             Route::post('classes/teacher-list', [MClassController::class, 'teacherList'])->name('classes/teacher-list');
         });

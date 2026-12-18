@@ -563,3 +563,107 @@
 .select2-container--open {
     z-index: 1060;
 }
+
+/* ---------------------------------------------------------
+   Teacher popup (classes/edit - chọn giáo viên chủ nhiệm)
+   --------------------------------------------------------- */
+.teacher-popup {
+    position: fixed;
+    inset: 0;
+    z-index: 1070;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+}
+
+.teacher-popup.d-none {
+    display: none !important;
+}
+
+.teacher-popup-backdrop {
+    position: absolute;
+    inset: 0;
+    background-color: rgba(20, 33, 61, 0.45);
+}
+
+/* Khóa scroll trang khi popup đang mở */
+body.teacher-popup-open {
+    overflow: hidden;
+}
+
+.teacher-popup-dialog {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 56rem;
+    max-height: 90vh;
+    background-color: #ffffff;
+    border-radius: var(--admin-radius);
+    box-shadow: 0 8px 20px rgba(20, 33, 61, 0.12);
+}
+
+.teacher-popup-header,
+.teacher-popup-footer {
+    display: flex;
+    align-items: center;
+    padding: 1rem 1.5rem;
+}
+
+.teacher-popup-header {
+    justify-content: space-between;
+    border-bottom: 1px solid #eef0f5;
+}
+
+.teacher-popup-title {
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: var(--sidebar-bg);
+}
+
+.teacher-popup-search {
+    padding: 1rem 1.5rem 0.5rem;
+    max-width: 24rem;
+}
+
+/* Vùng danh sách: chỉ bảng cuộn dọc, thanh phân trang luôn hiển thị bên dưới */
+.teacher-popup-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.teacher-popup-list {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+.teacher-popup-list .table-responsive {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+/* Giữ tiêu đề cột khi cuộn */
+.teacher-popup-list thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+}
+
+.teacher-popup-list .pagination-bar {
+    flex: 0 0 auto;
+    padding: 0.5rem 1.5rem;
+    border-top: 1px solid #eef0f5;
+}
+
+.teacher-popup-footer {
+    justify-content: flex-end;
+    gap: 0.5rem;
+    border-top: 1px solid #eef0f5;
+}

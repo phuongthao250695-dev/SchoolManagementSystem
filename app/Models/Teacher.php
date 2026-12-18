@@ -140,6 +140,10 @@ class Teacher extends Model
                 't.id',
                 't.teacher_code',
                 't.full_name',
+                't.gender',
+                't.phone',
+                't.address',
+                'u.email',
                 'c.id as class_id',
                 'c.class_name',
             )

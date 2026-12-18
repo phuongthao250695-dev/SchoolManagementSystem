@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Classes;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Classes\CreateMClassRequest;
+use App\Http\Requests\Classes\UpdateMClassRequest;
 use App\Models\MClass;
 use App\Models\SearchHistory;
 use App\Models\Teacher;
@@ -161,6 +162,68 @@ class MClassController extends Controller
     }
 
     /**
+     * Edit Class View
+     */
+    public function edit(Request $request): View|RedirectResponse
+    {
+        $request->validate([
+            'id' => 'required|integer',
+        ]);
+
+        $listQuery = $this->listQuery($request);
+        $class = $this->mClass->getClassDetail((int) $request->input('id'));
+
+        if (empty($class)) {
+            return redirect()->route('classes', $listQuery)->with('error', 'Class not found.');
+        }
+
+        return view('classes.edit', $class + ['listQuery' => $listQuery]);
+    }
+
+    /**
+     * Cập nhật class. Không có giáo viên chủ nhiệm -> homeroom_teacher_id = NULL.
+     * Thành công về danh sách trang 1, giữ per_page + sort; điều kiện search lấy lại từ search_histories.
+     */
+    public function update(UpdateMClassRequest $request): RedirectResponse
+    {
+        $id = (int) $request->input('id');
+        $params = $request->validated();
+        $listQuery = $this->listQuery($request);
+
+        DB::beginTransaction();
+
+        try {
+            $class = $this->mClass->updateClass($id, $params);
+
+            if ($class === false) {
+                throw new InvalidArgumentException('Unable to update class.');
+            }
+
+            DB::commit();
+
+            Log::info('Class updated.', [
+                'class_id' => $class->id,
+                'homeroom_teacher_id' => $class->homeroom_teacher_id,
+                'updated_by' => $request->user()->id,
+            ]);
+
+            return redirect()->route('classes', $listQuery)->with('status', 'Class updated successfully.');
+
+        } catch (InvalidArgumentException $e) {
+            DB::rollBack();
+            report($e);
+
+            return redirect()->route('classes/edit', ['id' => $id] + $listQuery)->withInput()->with('error', $e->getMessage());
+
+        } catch (Throwable $e) {
+            DB::rollBack();
+            report($e);
+
+            return redirect()->route('classes/edit', ['id' => $id] + $listQuery)->withInput()->with('error', __('custom.error_processing'));
+        }
+    }
+
+    /**
      * Option teacher cho select2 (AJAX): search theo full_name hoặc teacher_code.
      */
     public function teacherOptions(Request $request): JsonResponse
@@ -213,6 +276,7 @@ class MClassController extends Controller
                 'html' => view('classes.partials.teacher-list', [
                     'teachers' => $teachers,
                     'selectedTeacherId' => $request->input('selected_teacher_id'),
+                    'currentClassId' => $request->input('current_class_id'),
                 ])->render(),
             ]);
         } catch (Throwable $e) {

@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\UserRole;
+use App\Enums\UserGender;
 use Illuminate\Support\Carbon;
 
 if (!function_exists('userRoleLabel')) {
@@ -16,5 +17,12 @@ if (!function_exists('formatDate')) {
         return $date
             ? Carbon::parse($date)->format($format)
             : '—';
+    }
+}
+
+if (!function_exists('usergenderLabel')) {
+    function usergenderLabel($gender): string
+    {
+        return UserGender::tryFrom((string) $gender)?->label() ?? (string) $gender;
     }
 }
