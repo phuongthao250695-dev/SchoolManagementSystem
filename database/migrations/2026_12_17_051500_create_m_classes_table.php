@@ -22,7 +22,7 @@ return new class extends Migration
                 ->constrained('teachers')
                 ->nullOnDelete();
             $table->string('school_year', 20);
-            
+
             $table->timestamps();
         });
     }

@@ -440,3 +440,126 @@
     background-color: rgba(61, 90, 241, 0.12);
     background-image: none;
 }
+
+/* ---------------------------------------------------------
+   Select2 (npm, load bằng Vite) - đồng bộ với Bootstrap 5 + theme
+   Prefix .admin-body để thắng CSS mặc định của select2 (load sau custom.css)
+   --------------------------------------------------------- */
+/* ---------------------------------------------------------
+   Ô hiển thị giá trị đang chọn (giống .form-select)
+   --------------------------------------------------------- */
+.admin-body .select2-container--default .select2-selection--single {
+    display: flex;
+    align-items: center;
+    height: calc(1.5em + 0.75rem + 2px);
+    border: 1px solid #dee2e6;
+    border-radius: var(--bs-border-radius, 0.375rem);
+}
+
+.admin-body .select2-container--default .select2-selection--single .select2-selection__rendered {
+    flex: 1;
+    padding-left: 0.75rem;
+    padding-right: 3.5rem;
+    line-height: 1.5;
+    color: #212529;
+}
+
+.admin-body .select2-container--default .select2-selection--single .select2-selection__placeholder {
+    color: #6b7280;
+}
+
+.admin-body .select2-container--default .select2-selection--single .select2-selection__arrow {
+    top: 0;
+    right: 0.25rem;
+    height: 100%;
+}
+
+/* Nút xóa giá trị: đặt ngay sau tên đang chọn (select2 mặc định render nút này ở trước và float: right) */
+.admin-body .select2-container--default .select2-selection--single .select2-selection__rendered {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+}
+
+.admin-body .select2-container--default .select2-selection--single .select2-selection__clear {
+    flex: 0 0 auto;
+    order: 1;
+    float: none;
+    height: auto;
+    padding: 0 0.25rem;
+    font-size: 1.1rem;
+    line-height: 1;
+    color: #6b7280;
+}
+
+.admin-body .select2-container--default .select2-selection--single .select2-selection__clear:hover {
+    color: var(--sidebar-bg);
+}
+
+/* Focus giống .form-control:focus */
+.admin-body .select2-container--default.select2-container--focus .select2-selection--single,
+.admin-body .select2-container--default.select2-container--open .select2-selection--single {
+    border-color: var(--sidebar-active-bg);
+    box-shadow: 0 0 0 0.2rem rgba(61, 90, 241, 0.25);
+}
+
+/* Lỗi validate */
+.admin-body .is-invalid + .select2-container--default .select2-selection--single {
+    border-color: #dc2626;
+}
+
+/* ---------------------------------------------------------
+   Dropdown: ô search + danh sách option
+   --------------------------------------------------------- */
+.admin-body .select2-container--default .select2-dropdown {
+    border: 1px solid #eef0f5;
+    border-radius: var(--admin-radius);
+    box-shadow: 0 8px 20px rgba(20, 33, 61, 0.12);
+    overflow: hidden;
+}
+
+.admin-body .select2-container--default .select2-search--dropdown {
+    padding: 0.5rem;
+    border-bottom: 1px solid #eef0f5;
+}
+
+.admin-body .select2-container--default .select2-search--dropdown .select2-search__field {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.875rem;
+    border: 1px solid #dee2e6;
+    border-radius: 0.375rem;
+}
+
+.admin-body .select2-container--default .select2-search--dropdown .select2-search__field:focus {
+    border-color: var(--sidebar-active-bg);
+    outline: 0;
+}
+
+.admin-body .select2-container--default .select2-results__option {
+    padding: 0.4rem 0.75rem;
+    font-size: 0.925rem;
+    word-break: break-word;
+}
+
+.admin-body .select2-container--default .select2-results__option--highlighted.select2-results__option--selectable {
+    color: var(--sidebar-bg);
+    background-color: rgba(61, 90, 241, 0.08);
+}
+
+.admin-body .select2-container--default .select2-results__option--selected {
+    font-weight: 600;
+    color: var(--sidebar-active-bg);
+    background-color: transparent;
+}
+
+/* Dòng thông báo: loading / không có kết quả / lỗi */
+.admin-body .select2-container--default .select2-results__message,
+.admin-body .select2-container--default .select2-results__option.loading-results {
+    font-size: 0.875rem;
+    color: #6b7280;
+}
+
+/* Dropdown nằm trên modal/popup phải cao hơn z-index của popup */
+.select2-container--open {
+    z-index: 1060;
+}

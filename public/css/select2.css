@@ -1,0 +1,115 @@
+/* =========================================================
+   Select2 dùng chung - components/common/select2
+   Dùng lại biến theme trong custom.css (:root)
+   ========================================================= */
+
+/* ---------------------------------------------------------
+   Khung select + ô hiển thị giá trị đang chọn
+   --------------------------------------------------------- */
+.select2-box {
+    position: relative;
+}
+
+.select2-selection {
+    display: block;
+    width: 100%;
+    padding-right: 4rem;
+    overflow: hidden;
+    text-align: left;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.select2-placeholder {
+    color: #6b7280;
+}
+
+/* Nút xóa giá trị, nằm bên trái mũi tên của form-select */
+.select2-clear {
+    position: absolute;
+    top: 50%;
+    right: 2.25rem;
+    padding: 0 0.25rem;
+    font-size: 0.75rem;
+    line-height: 1;
+    color: #6b7280;
+    background: none;
+    border: 0;
+    transform: translateY(-50%);
+}
+
+.select2-clear:hover {
+    color: var(--sidebar-bg);
+}
+
+/* ---------------------------------------------------------
+   Dropdown: ô search + danh sách option
+   --------------------------------------------------------- */
+.select2-dropdown {
+    position: absolute;
+    top: calc(100% + 0.25rem);
+    left: 0;
+    right: 0;
+    z-index: 1060;
+    background-color: #ffffff;
+    border: 1px solid #eef0f5;
+    border-radius: var(--admin-radius);
+    box-shadow: 0 8px 20px rgba(20, 33, 61, 0.12);
+}
+
+.select2-search {
+    padding: 0.5rem;
+    border-bottom: 1px solid #eef0f5;
+}
+
+.select2-results {
+    max-height: 15rem;
+    margin: 0;
+    padding: 0.25rem 0;
+    overflow-y: auto;
+    list-style: none;
+}
+
+.select2-option {
+    padding: 0.4rem 0.75rem;
+    font-size: 0.925rem;
+    cursor: pointer;
+    word-break: break-word;
+}
+
+.select2-option.highlighted {
+    background-color: rgba(61, 90, 241, 0.08);
+}
+
+.select2-option.selected {
+    font-weight: 600;
+    color: var(--sidebar-active-bg);
+}
+
+/* Dòng thông báo: không có kết quả / lỗi */
+.select2-message {
+    padding: 0.4rem 0.75rem;
+    font-size: 0.875rem;
+    color: #6b7280;
+}
+
+.select2-message.text-danger {
+    color: #dc2626;
+}
+
+/* ---------------------------------------------------------
+   Trạng thái loading (waiting)
+   --------------------------------------------------------- */
+.select2-loading {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+    color: #6b7280;
+    border-top: 1px solid #eef0f5;
+}
+
+.select2-loading.d-none {
+    display: none !important;
+}

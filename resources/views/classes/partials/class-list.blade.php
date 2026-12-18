@@ -36,7 +36,7 @@
             @empty
                 <tr>
                     <td colspan="7" class="text-center text-body-secondary py-5">
-                        <i class="bi bi-people fs-1 d-block mb-2"></i>
+                        <!-- <i class="bi bi-people fs-1 d-block mb-2"></i> -->
                         No classes found.
                     </td>
                 </tr>

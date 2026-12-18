@@ -2,5 +2,7 @@
 
 return [
 	'email_registered' => 'This email address is already registered.',
-	'error_processing' => 'An error occurred while processing your request. Please try again.'
+	'error_processing' => 'An error occurred while processing your request. Please try again.',
+	'homeroom_teacher_assigned' => 'This teacher has already been assigned as a homeroom teacher.',
+	'homeroom_teacher_invalid' => 'The selected homeroom teacher is invalid.',
 ];

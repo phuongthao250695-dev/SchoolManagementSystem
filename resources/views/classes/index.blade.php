@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Users List')
+@section('title', 'Classes List')
 
 @section('content')
 
@@ -27,8 +27,8 @@
                         <label for="search_grade_level" class="form-label small fw-semibold text-body-secondary">Grade Level</label>
                         <select id="search_grade_level" name="grade_level" class="form-select">
                             <option value="">-- All Grade Level --</option>
-                            @foreach (\App\Enums\ClassGradeLevel::cases() as $level)
-                                <option value="{{ $level->value }}" @selected(old('grade_level', $search['grade_level']  ?? '') === $level->value)>{{ $level->label() }}</option>
+                            @foreach (\App\Enums\MClassGradeLevel::cases() as $level)
+                                <option value="{{ $level->value }}" @selected((string) old('grade_level', $search['grade_level'] ?? '') === (string) $level->value)>{{ $level->label() }}</option>
                             @endforeach
                         </select>
                     </div>
@@ -65,11 +65,12 @@
                 Classes List
                 <span id="classTotal" class="badge rounded-pill status-badge status-closed ms-1">{{ $classes->total() }}</span>
             </h3>
-            <a href="{{ route('users/create') }}" class="btn btn-primary">
+            {{-- Giữ per_page + sort để quay lại đúng danh sách sau khi thêm --}}
+            <a href="{{ route('classes/create', array_filter([config('pagination.per_page_param') => $classes->perPage(), 'sort' => request('sort'), 'direction' => request('direction')])) }}" class="btn btn-primary">
                 <i class="bi bi-person-plus-fill me-1"></i>Add Class
             </a>
         </div>
-        <div id="userListWrapper" class="list-loading-wrapper">
+        <div id="classListWrapper" class="list-loading-wrapper">
             <div id="classListAlert" class="alert alert-danger m-3 d-none" role="alert"></div>
             <div id="classListContent">
                 @include('classes.partials.class-list')
@@ -99,7 +100,7 @@
         });
 
         // Function AJAX dùng chung cho Search và Reset Search
-        function searchUsers() {
+        function searchClasses() {
             $.ajax({
                 url: "{{ route('classes/search') }}",
                 type: 'POST',
@@ -144,19 +145,18 @@
         }
 
         // Search: lấy dữ liệu form hiện tại và gửi đi (không submit form thông thường)
-        $('#btnSearch').on('click', searchUsers);
+        $('#btnSearch').on('click', searchClasses);
 
         // Nhấn Enter trong input cũng chạy AJAX search thay vì submit form
         $form.on('submit', function (e) {
             e.preventDefault();
-            searchUsers();
+            searchClasses();
         });
 
         // Reset: xóa giá trị các field (giữ nguyên CSRF/hidden input) rồi gửi lại
         $('#btnResetSearch').on('click', function () {
             $form.find('input, select').not('[type="hidden"]').val('');
-            $form.find('.js-datepicker').datepicker('clearDates');
-            searchUsers();
+            searchClasses();
         });
     });
 </script>

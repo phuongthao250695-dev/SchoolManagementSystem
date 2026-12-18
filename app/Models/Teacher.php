@@ -2,7 +2,11 @@
 
 namespace App\Models;
 
+use App\Enums\UserStatus;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Query\Builder;
+use Illuminate\Support\Facades\DB;
 
 class Teacher extends Model
 {
@@ -79,5 +83,75 @@ class Teacher extends Model
             'employment_date' => $params['employment_date'],
             'resignation_date' => $params['resignation_date'] ?? null,
         ]);
+    }
+
+    /**
+     * Base query: teachers JOIN users, chỉ lấy teacher có user đang active (users.status = 0).
+     */
+    protected function activeTeachersQuery(): Builder
+    {
+        return DB::table('teachers as t')
+            ->join('users as u', 'u.id', '=', 't.user_id')
+            ->where('u.status', UserStatus::active->value);
+    }
+
+    /**
+     * Điều kiện search theo teachers.full_name hoặc teachers.teacher_code.
+     */
+    protected function whereKeyword(Builder $query, ?string $keyword = null): Builder
+    {
+        if (is_string($keyword) && $keyword !== '') {
+            $query->where(function (Builder $q) use ($keyword) {
+                $q->where('t.full_name', 'like', '%' . $keyword . '%')
+                    ->orWhere('t.teacher_code', 'like', '%' . $keyword . '%');
+            });
+        }
+
+        return $query;
+    }
+
+    /**
+     * Danh sách option teacher cho select2 (load bằng AJAX, có phân trang).
+     */
+    public function paginateTeacherOptions(?string $keyword, int $perPage): LengthAwarePaginator
+    {
+        $query = $this->activeTeachersQuery()
+            ->select('t.id', 't.teacher_code', 't.full_name')
+            ->orderBy('t.full_name')
+            ->orderBy('t.id');
+
+        $query = $this->whereKeyword($query, $keyword);
+
+        return $query->paginate($perPage)->through(fn ($item) => (array) $item);
+    }
+
+    /**
+     * Danh sách teacher để chọn giáo viên chủ nhiệm (màn hình classes/create).
+     * LEFT JOIN m_classes: class_id khác NULL nghĩa là teacher đã được phân công chủ nhiệm.
+     * Không sort theo cột (thứ tự cố định theo teachers.id).
+     *
+     * @param  array<string, mixed>  $params  keyword, teacher_id
+     */
+    public function paginateHomeroomTeachers(array $params, int $perPage): LengthAwarePaginator
+    {
+        $query = $this->activeTeachersQuery()
+            ->leftJoin('m_classes as c', 'c.homeroom_teacher_id', '=', 't.id')
+            ->select(
+                't.id',
+                't.teacher_code',
+                't.full_name',
+                'c.id as class_id',
+                'c.class_name',
+            )
+            ->orderBy('t.id');
+
+        $query = $this->whereKeyword($query, $params['keyword'] ?? null);
+
+        // Teacher được chọn ở select2
+        if (isset($params['teacher_id']) && $params['teacher_id'] !== '') {
+            $query->where('t.id', (int) $params['teacher_id']);
+        }
+
+        return $query->paginate($perPage)->through(fn ($item) => (array) $item);
     }
 }

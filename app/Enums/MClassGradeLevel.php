@@ -2,7 +2,7 @@
 
 namespace App\Enums;
 
-enum ClassGradeLevel: int
+enum MClassGradeLevel: int
 {
     case Level10 = 10;
     case Level11 = 11;

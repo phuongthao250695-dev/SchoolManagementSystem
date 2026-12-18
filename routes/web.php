@@ -3,7 +3,7 @@
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Users\UserController;
-use App\Http\Controllers\Classes\ClassController;
+use App\Http\Controllers\Classes\MClassController;
 use Illuminate\Support\Facades\Route;
 
 use Illuminate\Support\Facades\Mail;
@@ -51,8 +51,12 @@ Route::middleware('auth')->group(function () {
             Route::match(['get', 'post'], 'users/edit', [UserController::class, 'edit'])->name('users/edit');
             Route::post('users/update', [UserController::class, 'update'])->name('users/update');
             Route::post('users/delete', [UserController::class, 'delete'])->name('users/delete');
-            Route::any('classes', [ClassController::class, 'index'])->name('classes');
-            Route::post('classes/search', [ClassController::class, 'search'])->name('classes/search');
+            Route::any('classes', [MClassController::class, 'index'])->name('classes');
+            Route::post('classes/search', [MClassController::class, 'search'])->name('classes/search');
+            Route::get('classes/create', [MClassController::class, 'create'])->name('classes/create');
+            Route::post('classes/store', [MClassController::class, 'store'])->name('classes/store');
+            Route::post('classes/teacher-options', [MClassController::class, 'teacherOptions'])->name('classes/teacher-options');
+            Route::post('classes/teacher-list', [MClassController::class, 'teacherList'])->name('classes/teacher-list');
         });
 });
 
