@@ -5,6 +5,7 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Users\UserController;
 use App\Http\Controllers\Classes\MClassController;
 use App\Http\Controllers\Students\StudentController;
+use App\Http\Controllers\Subjects\SubjectController;
 use Illuminate\Support\Facades\Route;
 
 use Illuminate\Support\Facades\Mail;
@@ -67,6 +68,13 @@ Route::middleware('auth')->group(function () {
             Route::post('students/delete', [StudentController::class, 'delete'])->name('students/delete');
             Route::post('students/restore', [StudentController::class, 'restore'])->name('students/restore');
             Route::post('students/class-options', [StudentController::class, 'classOptions'])->name('students/class-options');
+            Route::any('subjects', [SubjectController::class, 'index'])->name('subjects');
+            Route::post('subjects/search', [SubjectController::class, 'search'])->name('subjects/search');
+            Route::get('subjects/create', [SubjectController::class, 'create'])->name('subjects/create');
+            Route::post('subjects/store', [SubjectController::class, 'store'])->name('subjects/store');
+            Route::match(['get', 'post'], 'subjects/edit', [SubjectController::class, 'edit'])->name('subjects/edit');
+            Route::post('subjects/update', [SubjectController::class, 'update'])->name('subjects/update');
+            Route::post('subjects/delete', [SubjectController::class, 'delete'])->name('subjects/delete');
         });
 });
 

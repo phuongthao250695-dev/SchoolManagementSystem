@@ -33,6 +33,12 @@
                 <span class="sidebar-link-text">Quản lý Class</span>
             </a>
         </li>
+        <li class="nav-item">
+            <a href="{{ route('subjects') }}" class="nav-link sidebar-link {{ request()->routeIs('subjects', 'subjects/create', 'subjects/edit') ? 'active' : '' }}" title="Quản lý Subject">
+                <i class="bi bi-book-fill"></i>
+                <span class="sidebar-link-text">Quản lý Subject</span>
+            </a>
+        </li>
     </ul>
 
     @auth
