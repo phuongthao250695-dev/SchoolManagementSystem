@@ -3,6 +3,7 @@
 namespace Tests\Feature\Classes;
 
 use App\Models\MClass;
+use App\Models\Student;
 use App\Models\Teacher;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -67,6 +68,34 @@ class EditMClassTest extends TestCase
             ->assertSee('C1')
             ->assertSee('T001')
             ->assertSee('Teacher One');
+    }
+
+    public function test_edit_page_lists_only_active_students_of_class(): void
+    {
+        $class = $this->createClass('C1');
+        $other = $this->createClass('C2');
+
+        $student = Student::create(['student_code' => 'S-ACTIVE', 'full_name' => 'Active', 'date_of_birth' => '2010-03-25', 'class_id' => $class->id]);
+        Student::create(['student_code' => 'S-DELETED', 'full_name' => 'Deleted', 'class_id' => $class->id])
+            ->forceFill(['del_flg' => 1])->save();
+        Student::create(['student_code' => 'S-OTHER', 'full_name' => 'Other', 'class_id' => $other->id]);
+
+        $this->actingAs($this->admin)->post(route('classes/edit'), ['id' => $class->id])
+            ->assertOk()
+            ->assertSee('S-ACTIVE')
+            ->assertSee('25/03/2010')
+            ->assertSee('form="studentDetailForm" name="id" value="'.$student->id.'"', false)
+            ->assertDontSee('S-DELETED')
+            ->assertDontSee('S-OTHER');
+    }
+
+    public function test_edit_page_without_students_shows_empty_message(): void
+    {
+        $class = $this->createClass('C1');
+
+        $this->actingAs($this->admin)->post(route('classes/edit'), ['id' => $class->id])
+            ->assertOk()
+            ->assertSee('No students found.');
     }
 
     public function test_edit_unknown_class_redirects_with_error(): void

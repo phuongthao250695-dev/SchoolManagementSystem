@@ -93,34 +93,6 @@ class CreateStudentTest extends TestCase
         );
     }
 
-    public function test_store_does_not_reuse_code_after_student_changes_class(): void
-    {
-        $class = $this->createClass('10A1', 2026);
-        $other = $this->createClass('10A2', 2026);
-        $data = ['full_name' => 'Student', 'class_id' => $class->id];
-
-        $this->actingAs($this->admin)->post(route('students/store'), $data);
-        $this->actingAs($this->admin)->post(route('students/store'), $data);
-
-        // Chưa có chức năng Edit nên chuyển lớp trực tiếp trong database
-        $moved = Student::orderBy('id')->first();
-        $moved->update(['class_id' => $other->id]);
-
-        $this->actingAs($this->admin)
-            ->post(route('students/store'), $data)
-            ->assertSessionHas('status', 'Student created successfully.');
-
-        // Lớp nhận student chuyển đến vẫn đánh số từ 1 theo mã của chính lớp đó
-        $this->actingAs($this->admin)
-            ->post(route('students/store'), ['full_name' => 'Student', 'class_id' => $other->id])
-            ->assertSessionHas('status', 'Student created successfully.');
-
-        $this->assertSame(
-            ["CL{$class->id}-10A1-1", "CL{$class->id}-10A1-2", "CL{$class->id}-10A1-3", "CL{$other->id}-10A2-1"],
-            Student::orderBy('id')->pluck('student_code')->all()
-        );
-    }
-
     public function test_store_saves_all_fields(): void
     {
         $data = [

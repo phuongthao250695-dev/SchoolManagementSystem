@@ -76,6 +76,17 @@
                 </section>
             </div>
 
+            {{-- ===== Danh sách học sinh của class  ===== --}}
+            <div class="col-12">
+                <section class="card panel-card">
+                    <div class="card-header panel-header d-flex align-items-center gap-2">
+                        <h3 class="panel-title mb-0"><i class="bi bi-people me-2"></i>Students</h3>
+                        <span class="badge rounded-pill text-bg-secondary">{{ count($students) }}</span>
+                    </div>
+                    @include('classes.partials.student-list', ['students' => $students])
+                </section>
+            </div>
+
             {{-- ===== Khu vực 2: giáo viên chủ nhiệm (chỉ xem, không sửa) ===== --}}
             <div class="col-12">
                 <section class="card panel-card">
@@ -135,6 +146,11 @@
                 <i class="bi bi-floppy me-1"></i>Save
             </button>
         </div>
+    </form>
+
+    {{-- Nút Detail ở danh sách học sinh submit form này (name="id" lấy từ nút được bấm) --}}
+    <form id="studentDetailForm" method="POST" action="{{ route('students/edit') }}">
+        @csrf
     </form>
 
     <div id="teacherPopup" class="teacher-popup d-none" role="dialog" aria-modal="true" aria-labelledby="teacherPopupTitle">

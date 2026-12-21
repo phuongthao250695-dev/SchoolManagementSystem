@@ -62,6 +62,10 @@ Route::middleware('auth')->group(function () {
             Route::post('students/search', [StudentController::class, 'search'])->name('students/search');
             Route::get('students/create', [StudentController::class, 'create'])->name('students/create');
             Route::post('students/store', [StudentController::class, 'store'])->name('students/store');
+            Route::match(['get', 'post'], 'students/edit', [StudentController::class, 'edit'])->name('students/edit');
+            Route::post('students/update', [StudentController::class, 'update'])->name('students/update');
+            Route::post('students/delete', [StudentController::class, 'delete'])->name('students/delete');
+            Route::post('students/restore', [StudentController::class, 'restore'])->name('students/restore');
             Route::post('students/class-options', [StudentController::class, 'classOptions'])->name('students/class-options');
         });
 });

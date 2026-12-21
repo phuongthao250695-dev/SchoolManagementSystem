@@ -300,6 +300,18 @@
     opacity: 1;
 }
 
+/* Danh sách học sinh ở classes/edit: cuộn dọc khi quá nhiều dòng, giữ tiêu đề cột */
+.class-student-list {
+    max-height: 24rem;
+    overflow-y: auto;
+}
+
+.class-student-list thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+}
+
 .status-badge {
     padding: 0.4em 0.85em;
     font-weight: 500;

@@ -96,6 +96,8 @@
             </div>
         </div>
     </section>
+
+    @include('components.common.confirm-popup')
 @endsection
 
 @push('scripts')

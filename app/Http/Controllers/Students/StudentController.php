@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Students;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Students\CreateStudentRequest;
+use App\Http\Requests\Students\UpdateStudentRequest;
 use App\Models\MClass;
 use App\Models\SearchHistory;
 use App\Models\Student;
@@ -138,6 +139,145 @@ class StudentController extends Controller
             report($e);
 
             return redirect()->route('students/create', $listQuery)->withInput()->with('error', __('custom.error_processing'));
+        }
+    }
+
+    /**
+     * Edit Student View
+     */
+    public function edit(Request $request): View|RedirectResponse
+    {
+        $request->validate([
+            'id' => 'required|integer',
+        ]);
+
+        $listQuery = $this->listQuery($request);
+        $student = $this->student->getStudentDetail((int) $request->input('id'));
+
+        if (empty($student)) {
+            return redirect()->route('students', $listQuery)->with('error', 'Student not found.');
+        }
+
+        $mClass = new MClass;
+
+        return view('students.edit', $student + [
+            'listQuery' => $listQuery,
+            'canRestore' => $student['del_flg'] && $this->student->canRestore($student['del_at']),
+            'currentClass' => $mClass->getClassOption((int) $student['class_id']),
+            'selectedClass' => $mClass->getClassOption((int) old('class_id', $student['class_id'])),
+        ]);
+    }
+
+    /**
+     * Cập nhật student.
+     * Thành công về danh sách trang 1, giữ per_page + sort; điều kiện search lấy lại từ search_histories.
+     */
+    public function update(UpdateStudentRequest $request): RedirectResponse
+    {
+        $id = (int) $request->input('id');
+        $params = $request->validated();
+        $listQuery = $this->listQuery($request);
+
+        DB::beginTransaction();
+
+        try {
+            $student = $this->student->updateStudent($id, $params);
+
+            if ($student === false) {
+                throw new InvalidArgumentException('Unable to update student.');
+            }
+
+            DB::commit();
+
+            Log::info('Student updated.', [
+                'student_id' => $student->id,
+                'student_code' => $student->student_code,
+                'updated_by' => $request->user()->id,
+            ]);
+
+            return redirect()->route('students', $listQuery)->with('status', 'Student updated successfully.');
+        } catch (InvalidArgumentException $e) {
+            DB::rollBack();
+            report($e);
+
+            return redirect()->route('students/edit', ['id' => $id] + $listQuery)->withInput()->with('error', $e->getMessage());
+        } catch (Throwable $e) {
+            DB::rollBack();
+            report($e);
+
+            return redirect()->route('students/edit', ['id' => $id] + $listQuery)->withInput()->with('error', __('custom.error_processing'));
+        }
+    }
+
+    /**
+     * Xóa student (xóa logic: del_flg = 1).
+     * Xong quay về danh sách trang 1, giữ per_page + sort; điều kiện search lấy lại từ search_histories.
+     */
+    public function delete(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'id' => 'required|integer',
+        ]);
+
+        $listQuery = $this->listQuery($request);
+
+        try {
+            $student = $this->student->deleteStudent((int) $request->input('id'), (int) $request->user()->id);
+
+            if ($student === false) {
+                throw new InvalidArgumentException('Student not found or already deleted.');
+            }
+
+            Log::info('Student deleted (del_flg = 1).', [
+                'student_id' => $student->id,
+                'deleted_by' => $request->user()->id,
+            ]);
+
+            return redirect()->route('students', $listQuery)->with('status', 'Student deleted successfully.');
+        } catch (InvalidArgumentException $e) {
+            report($e);
+
+            return redirect()->route('students', $listQuery)->with('error', $e->getMessage());
+        } catch (Throwable $e) {
+            report($e);
+
+            return redirect()->route('students', $listQuery)->with('error', __('custom.error_processing'));
+        }
+    }
+
+    /**
+     * Khôi phục student đã xóa (del_flg = 0).
+     * Xong quay về danh sách trang 1, giữ per_page + sort; điều kiện search lấy lại từ search_histories.
+     */
+    public function restore(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'id' => 'required|integer',
+        ]);
+
+        $listQuery = $this->listQuery($request);
+
+        try {
+            $student = $this->student->restoreStudent((int) $request->input('id'));
+
+            if ($student === false) {
+                throw new InvalidArgumentException('Unable to restore student.');
+            }
+
+            Log::info('Student restored (del_flg = 0).', [
+                'student_id' => $student->id,
+                'restored_by' => $request->user()->id,
+            ]);
+
+            return redirect()->route('students', $listQuery)->with('status', 'Student restored successfully.');
+        } catch (InvalidArgumentException $e) {
+            report($e);
+
+            return redirect()->route('students', $listQuery)->with('error', $e->getMessage());
+        } catch (Throwable $e) {
+            report($e);
+
+            return redirect()->route('students', $listQuery)->with('error', __('custom.error_processing'));
         }
     }
 

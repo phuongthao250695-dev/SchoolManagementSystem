@@ -23,23 +23,41 @@
                     <td>{{ $student['class_name'] ?? '—' }}</td>
                     <td>{{ $student['class_code'] ?? '—' }}</td>
                     <td>{{ $student['school_year'] ?? '—' }}</td>
-                    {{-- Edit / Delete chưa xử lý --}}
                     <td class="text-center">
-                        <button type="button"
-                                class="btn btn-sm btn-outline-primary"
-                                title="Edit"
-                                aria-label="Edit {{ $student['full_name'] }}">
-                            <i class="bi bi-pencil-square"></i>
-                        </button>
+                        <form action="{{ route('students/edit') }}" method="POST" class="d-inline">
+                            @csrf
+                            <input type="hidden" name="id" value="{{ $student['id'] }}">
+                            {{-- Giữ per_page + sort khi quay lại danh sách --}}
+                            <input type="hidden" name="{{ config('pagination.per_page_param') }}" value="{{ $students->perPage() }}">
+                            <input type="hidden" name="sort" value="{{ request('sort') }}">
+                            <input type="hidden" name="direction" value="{{ request('direction') }}">
+                            <button type="submit"
+                                    class="btn btn-sm btn-outline-primary"
+                                    title="Edit"
+                                    aria-label="Edit {{ $student['full_name'] }}">
+                                <i class="bi bi-pencil-square"></i>
+                            </button>
+                        </form>
                     </td>
                     <td class="text-center">
-                        <button type="button"
-                                class="btn btn-sm btn-outline-danger"
-                                title="Delete"
-                                @disabled($student['del_flg'])
-                                aria-label="Delete {{ $student['full_name'] }}">
-                            <i class="bi bi-trash3"></i>
-                        </button>
+                        {{-- Xóa: mở popup confirm (components/common/confirm-popup), đồng ý mới submit form --}}
+                        <form action="{{ route('students/delete') }}" method="POST" class="d-inline">
+                            @csrf
+                            <input type="hidden" name="id" value="{{ $student['id'] }}">
+                            <input type="hidden" name="{{ config('pagination.per_page_param') }}" value="{{ $students->perPage() }}">
+                            <input type="hidden" name="sort" value="{{ request('sort') }}">
+                            <input type="hidden" name="direction" value="{{ request('direction') }}">
+                            <button type="button"
+                                    class="btn btn-sm btn-outline-danger js-confirm-popup"
+                                    title="Delete"
+                                    @disabled($student['del_flg'])
+                                    aria-label="Delete {{ $student['full_name'] }}"
+                                    data-confirm-title="Delete Student"
+                                    data-confirm-message="Are you sure you want to delete student &quot;{{ $student['full_name'] }}&quot;?"
+                                    data-confirm-text="Delete">
+                                <i class="bi bi-trash3"></i>
+                            </button>
+                        </form>
                     </td>
                 </tr>
             @empty

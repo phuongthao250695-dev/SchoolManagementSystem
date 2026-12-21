@@ -7,6 +7,7 @@ use App\Http\Requests\Classes\CreateMClassRequest;
 use App\Http\Requests\Classes\UpdateMClassRequest;
 use App\Models\MClass;
 use App\Models\SearchHistory;
+use App\Models\Student;
 use App\Models\Teacher;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\JsonResponse;
@@ -177,7 +178,10 @@ class MClassController extends Controller
             return redirect()->route('classes', $listQuery)->with('error', 'Class not found.');
         }
 
-        return view('classes.edit', $class + ['listQuery' => $listQuery]);
+        return view('classes.edit', $class + [
+            'listQuery' => $listQuery,
+            'students' => (new Student)->getStudentsByClass((int) $class['id']),
+        ]);
     }
 
     /**

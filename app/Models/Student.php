@@ -5,11 +5,14 @@ namespace App\Models;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Query\Builder;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 
 class Student extends Model
 {
+    // Chỉ khôi phục được student đã xóa không quá số năm này
+    private const RESTORE_LIMIT_YEARS = 5;
+
     protected $fillable = [
         'student_code',
         'full_name',
@@ -51,19 +54,159 @@ class Student extends Model
     }
 
     /**
-     * 'CL' . class id . '-' . class_name . '-' . (số lớn nhất đã cấp của class + 1), vd CL2-10A2-1.
+     * Chi tiết 1 student, trả [] nếu không tìm thấy.
+     *
+     * @return array<string, mixed>
+     */
+    public function getStudentDetail(int $id): array
+    {
+        $student = DB::table('students as s')
+            ->select(
+                's.id',
+                's.student_code',
+                's.full_name',
+                's.date_of_birth',
+                's.gender',
+                's.address',
+                's.parent_name',
+                's.parent_phone',
+                's.parent_email',
+                's.class_id',
+                's.del_flg',
+                's.del_at',
+                's.del_by',
+                'u.name as del_by_name',
+            )
+            ->leftJoin('users as u', 'u.id', '=', 's.del_by')
+            ->where('s.id', $id)
+            ->first();
+
+        return $student ? (array) $student : [];
+    }
+
+    /**
+     * Cập nhật student. Đổi class thì sinh lại student_code theo class mới.
+     * Trả về false nếu không tìm thấy student hoặc class, hoặc student đã bị xóa.
+     * Phải gọi trong DB transaction (khóa dòng class như insert()).
+     *
+     * @param  array<string, mixed>  $params
+     */
+    public function updateStudent(int $id, array $params = []): Student|false
+    {
+        $student = Student::find($id);
+        $class = MClass::query()->lockForUpdate()->find((int) ($params['class_id'] ?? 0));
+
+        if ($student === null || $student->del_flg || $class === null) {
+            return false;
+        }
+
+        $data = [
+            'full_name' => $params['full_name'],
+            'date_of_birth' => $params['date_of_birth'] ?? null,
+            'gender' => $params['gender'] ?? null,
+            'address' => $params['address'] ?? null,
+            'parent_name' => $params['parent_name'] ?? null,
+            'parent_phone' => $params['parent_phone'] ?? null,
+            'parent_email' => $params['parent_email'] ?? null,
+            'class_id' => $class->id,
+        ];
+
+        // Giữ nguyên class thì giữ nguyên mã
+        if ((int) $student->class_id !== $class->id) {
+            $data['student_code'] = $this->generateStudentCode($class);
+        }
+
+        $student->update($data);
+
+        return $student;
+    }
+
+    /**
+     * Xóa mềm student. Trả về false nếu không tìm thấy hoặc đã bị xóa (giữ nguyên người + ngày xóa đầu tiên).
+     */
+    public function deleteStudent(int $id, int $deletedBy): Student|false
+    {
+        $student = Student::find($id);
+
+        if ($student === null || $student->del_flg) {
+            return false;
+        }
+
+        // Các cột del_* không nằm trong Fillable, chỉ được ghi qua chức năng xóa
+        $student->forceFill([
+            'del_flg' => 1,
+            'del_at' => now()->toDateString(),
+            'del_by' => $deletedBy,
+        ])->save();
+
+        return $student;
+    }
+
+    /**
+     * Ngày xóa còn trong thời hạn khôi phục hay không (đúng ngày tròn 5 năm vẫn được).
+     */
+    public function canRestore(?string $deletedAt): bool
+    {
+        if (empty($deletedAt)) {
+            return false;
+        }
+
+        return Carbon::parse($deletedAt)->addYearsNoOverflow(self::RESTORE_LIMIT_YEARS)->gte(today());
+    }
+
+    /**
+     * Khôi phục student đã xóa: chỉ đặt del_flg = 0, giữ nguyên del_at và del_by.
+     * Trả về false nếu không tìm thấy, chưa bị xóa hoặc đã quá thời hạn khôi phục.
+     */
+    public function restoreStudent(int $id): Student|false
+    {
+        $student = Student::find($id);
+
+        if ($student === null || ! $student->del_flg || ! $this->canRestore($student->del_at)) {
+            return false;
+        }
+
+        $student->forceFill(['del_flg' => 0])->save();
+
+        return $student;
+    }
+
+    /**
+     * 'CL' . class id . '-' . class_name . '-' . số thứ tự, vd CL2-10A2-1.
+     * Số thứ tự lấy từ bộ đếm m_classes.last_student_no, chỉ tăng nên không cấp lại mã cũ.
+     * Lưu student lỗi thì transaction rollback cả bộ đếm.
      */
     private function generateStudentCode(MClass $class): string
     {
-        // Tìm theo student_code
-        // Gồm cả student đã xóa mềm (del_flg = 1) nên không cấp lại mã của họ.
-        $lastNumber = DB::table('students')
-            ->where('student_code', 'like', 'CL'.$class->id.'-%')
-            ->pluck('student_code') // Chỉ lấy cột student_code
-            ->map(fn (string $code) => (int) Str::afterLast($code, '-')) // Tách phần sau dấu - và chuyển thành integer.
-            ->max();
+        // Tăng trước rồi mới đọc: lệnh update giữ khóa dòng class đến khi commit
+        DB::table('m_classes')->where('id', $class->id)->increment('last_student_no');
+        $number = DB::table('m_classes')->where('id', $class->id)->value('last_student_no');
 
-        return 'CL'.$class->id.'-'.$class->class_name.'-'.($lastNumber + 1);
+        return 'CL'.$class->id.'-'.$class->class_name.'-'.$number;
+    }
+
+    /**
+     * Student chưa bị xóa của 1 class (màn hình classes/edit): không phân trang, không sort.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function getStudentsByClass(int $classId): array
+    {
+        return DB::table('students as s')
+            ->select(
+                's.id',
+                's.student_code',
+                's.full_name',
+                's.date_of_birth',
+                's.gender',
+                's.address',
+            )
+            ->where('s.class_id', $classId)
+            ->where('s.del_flg', 0)
+            ->orderBy('s.id')
+            ->get()
+            ->map(fn ($item) => (array) $item)
+            ->all();
     }
 
     /**
