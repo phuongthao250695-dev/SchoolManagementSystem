@@ -33,9 +33,6 @@
             @auth
                 <span class="muted">{{ auth()->user()->name }}</span>
                 <a href="{{ route('dashboard') }}">Dashboard</a>
-                @if (auth()->user()->isAdmin())
-                    <a href="{{ route('admin.dashboard') }}">Admin</a>
-                @endif
                 {{-- Logout phải dùng POST + CSRF, không dùng link GET --}}
                 <form class="inline" method="POST" action="{{ route('logout') }}">
                     @csrf

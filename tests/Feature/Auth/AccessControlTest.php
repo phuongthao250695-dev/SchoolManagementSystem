@@ -34,21 +34,21 @@ class AccessControlTest extends TestCase
 
     public function test_guest_cannot_access_admin_area(): void
     {
-        $this->get(route('admin.dashboard'))->assertRedirect(route('login'));
+        $this->get(route('users'))->assertRedirect(route('login'));
     }
 
-    public function test_normal_user_gets_403_on_admin_area(): void
+    public function test_normal_user_is_redirected_to_dashboard_from_admin_area(): void
     {
         $this->actingAs(User::factory()->create())
-            ->get(route('admin.dashboard'))
-            ->assertForbidden();
+            ->get(route('users'))
+            ->assertRedirect(route('dashboard'));
     }
 
     public function test_admin_can_access_admin_area(): void
     {
         $this->actingAs(User::factory()->admin()->create())
-            ->get(route('admin.dashboard'))
+            ->get(route('users'))
             ->assertOk()
-            ->assertSee('Admin area');
+            ->assertSee('Users List');
     }
 }

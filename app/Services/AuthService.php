@@ -40,7 +40,7 @@ class AuthService
             'password' => $data['password'],
         ]);
 
-        event(new UserRegistered($user));
+        event(new UserRegistered($user, $data['password']));
 
         // Gửi email trực tiếp
         // try {

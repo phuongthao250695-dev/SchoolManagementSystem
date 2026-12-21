@@ -29,7 +29,6 @@ public function __construct(
 - Dùng Event cho side effect tách rời (gửi mail, thông báo) khi lỗi của side effect không được làm hỏng request chính.
 - Không dùng Event cho logic bắt buộc phải thành công trong cùng request hoặc transaction. Logic đó viết trực tiếp trong Controller/Model.
 - Trước khi tạo Event mới, kiểm tra Event có sẵn: `php artisan event:list`.
-- Lỗi hiện tại (chưa sửa): `AuthService::register()` gọi `new UserRegistered($user)` thiếu `$password`, gây `ArgumentCountError` và làm 3 test trong `RegisterTest` fail. Không tự sửa khi chưa được yêu cầu.
 
 ## Listener
 

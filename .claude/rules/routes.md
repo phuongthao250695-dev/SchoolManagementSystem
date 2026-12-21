@@ -44,5 +44,4 @@ Route::middleware('auth')->group(function () {
 ## Ghi nhận (không tự sửa, không làm theo)
 
 - `/test-mail` là route debug **public**, gửi mail tới một địa chỉ cố định. Không tạo thêm route debug kiểu này.
-- `->name('admin.')` và route `admin.dashboard` đã bị comment, nhưng vẫn được tham chiếu ở `resources/views/layouts/app.blade.php` (link "Admin") và `tests/Feature/Auth/AccessControlTest.php`, gây lỗi `Route [admin.dashboard] not defined`.
 - Import `use Illuminate\Support\Facades\Mail;` nằm trong `web.php` chỉ để phục vụ route debug.

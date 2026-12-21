@@ -27,15 +27,10 @@ paths:
 - Assert hay dùng: `assertRedirect(route(...))`, `assertSessionHasErrors('email')`, `assertAuthenticated()`, `assertGuest()`, `assertDatabaseHas(...)`.
 - Fake/spy: `Mail::fake()`, `Mail::assertSent(WelcomeMail::class, 1)`, `Log::spy()`, `Mail::shouldReceive('to')->andThrow(...)`.
 
-## Trạng thái nền (chạy ngày 2026-12-16)
+## Trạng thái nền (chạy ngày 2026-12-21)
 
-29 test: **23 pass, 6 fail**. Đây là lỗi có sẵn, không phải do thay đổi mới:
+45 test: **45 pass, 0 fail**.
 
-| Test | Nguyên nhân |
-|---|---|
-| `RegisterTest` (3 test liên quan đến đăng ký thành công / email) | `AuthService::register()` gọi `new UserRegistered($user)` thiếu `$password` |
-| `AccessControlTest` (3 test admin area) | Route `admin.dashboard` đã bị xóa. Kỳ vọng 403 cũng đã cũ, vì hành vi đúng là redirect `dashboard` (xem `authentication-authorization.md`) |
-
-- Sau khi sửa code: chạy test của module liên quan và so sánh với bảng trên. Báo cáo rõ test nào fail từ trước, test nào fail mới.
+- Sau khi sửa code: chạy test của module liên quan và so sánh với trạng thái trên. Báo cáo rõ test nào fail.
 - Không sửa hoặc xóa test cũ để "cho pass" khi chưa được yêu cầu.
 - Module Users chưa có test. Khi người dùng yêu cầu viết test thì đặt trong `tests/Feature/Users/`.

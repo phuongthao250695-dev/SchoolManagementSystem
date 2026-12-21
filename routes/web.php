@@ -41,9 +41,7 @@ Route::middleware('auth')->group(function () {
     | Không đủ quyền sẽ nhận 403 Forbidden.
     */
     Route::middleware('role:admin')
-        // ->name('admin.')
         ->group(function () {
-            // Route::view('/', 'admin.dashboard')->name('dashboard');
             Route::any('users', [UserController::class, 'index'])->name('users');
             Route::post('users/search', [UserController::class, 'search'])->name('users/search');
             Route::get('users/create', [UserController::class, 'create'])->name('users/create');

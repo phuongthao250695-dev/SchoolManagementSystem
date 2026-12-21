@@ -33,7 +33,7 @@ Tài liệu gốc: `docs/authentication-changes.md` (một số chi tiết đã 
   - Role phải tồn tại trong `UserRole`, nếu không `UserRole::from()` sẽ ném `ValueError`. Thêm role mới bằng cách thêm `case` trong enum.
 - **Khi thiếu quyền: redirect về `route('dashboard')`.** Đây là hành vi hiện tại và được người dùng xác nhận là đúng (2026-12-16).
   - Dòng `abort_unless(..., 403)` đang comment, giữ nguyên.
-  - `docs/authentication-changes.md` và `AccessControlTest` (kỳ vọng 403) là thông tin cũ.
+  - `docs/authentication-changes.md` (kỳ vọng 403) là thông tin cũ. `AccessControlTest` đã kiểm tra đúng hành vi redirect.
 - Kiểm tra quyền trong code hoặc Blade: `$user->isAdmin()`, `$user->hasRole(UserRole::Admin)`. Hai method này có `#[\NoDiscard]`, nên kết quả bắt buộc phải được dùng.
 - FormRequest `authorize()` trả `true`, vì phân quyền đã nằm ở route.
 

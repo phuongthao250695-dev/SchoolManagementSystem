@@ -18,7 +18,7 @@ paths:
 | Layout | Dùng cho | Đặc điểm |
 |---|---|---|
 | `layouts/admin.blade.php` | Mọi trang sau khi đăng nhập (dashboard, users) | Bootstrap CSS, Bootstrap Icons, jQuery, datepicker (CDN). Tự include sidebar/header. **Tự hiển thị flash `status` và `error`**. Có `@stack('styles')`, `@stack('scripts')` |
-| `layouts/app.blade.php` | Trang khách: login, register | CSS viết trong `<style>` (code cũ, xem `css.md`). Link `route('admin.dashboard')` đang lỗi |
+| `layouts/app.blade.php` | Trang khách: login, register | CSS viết trong `<style>` (code cũ, xem `css.md`) |
 
 Khung trang admin mới:
 
@@ -81,4 +81,4 @@ Field trong form (copy đúng mẫu này):
 
 ## View không dùng (không lấy làm mẫu)
 
-`users/dashboard.blade.php`, `admin/dashboard.blade.php` (không có route trỏ tới), `welcome.blade.php` (trang mặc định của Laravel, dùng Vite/Tailwind).
+`users/dashboard.blade.php` (không có route trỏ tới), `welcome.blade.php` (trang mặc định của Laravel, dùng Vite/Tailwind).

@@ -79,7 +79,6 @@
                 Students List
                 <span id="studentTotal" class="badge rounded-pill status-badge status-closed ms-1">{{ $students->total() }}</span>
             </h3>
-            {{-- Chức năng thêm student chưa xử lý --}}
             <button type="button" class="btn btn-primary">
                 <i class="bi bi-person-plus-fill me-1"></i>Add Student
             </button>

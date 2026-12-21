@@ -154,7 +154,7 @@ Chi tiết từng loại file nằm trong `.claude/rules/`.
 **Sau khi code**:
 - Đọc lại file đã đổi. Kiểm tra class CSS có trong `custom.css` hoặc Bootstrap.
 - Kiểm tra route, view dùng chung và partial AJAX.
-- Chạy test và so sánh với trạng thái nền: **6 test đang fail từ trước** (xem `testing.md`).
+- Chạy test và so sánh với trạng thái nền: **toàn bộ test đang pass** (xem `testing.md`).
 - Báo cáo file đã tạo/sửa và những điểm chưa xác minh được.
 
 ```sh

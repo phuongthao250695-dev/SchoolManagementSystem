@@ -34,5 +34,4 @@ File mẫu duy nhất: `app/Services/AuthService.php`.
 
 ## Lưu ý về code hiện tại (không tự sửa)
 
-- `AuthService::register()` gọi `event(new UserRegistered($user))` thiếu tham số `$password`, nên đang lỗi (`ArgumentCountError`).
 - Comment trong `docs/authentication-changes.md` nói throttle key dùng pipe operator `|>`, nhưng code hiện tại viết tuần tự từng bước. Code là nguồn đúng.
