@@ -60,6 +60,8 @@ Route::middleware('auth')->group(function () {
             Route::post('classes/teacher-list', [MClassController::class, 'teacherList'])->name('classes/teacher-list');
             Route::any('students', [StudentController::class, 'index'])->name('students');
             Route::post('students/search', [StudentController::class, 'search'])->name('students/search');
+            Route::get('students/create', [StudentController::class, 'create'])->name('students/create');
+            Route::post('students/store', [StudentController::class, 'store'])->name('students/store');
             Route::post('students/class-options', [StudentController::class, 'classOptions'])->name('students/class-options');
         });
 });

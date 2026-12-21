@@ -79,9 +79,10 @@
                 Students List
                 <span id="studentTotal" class="badge rounded-pill status-badge status-closed ms-1">{{ $students->total() }}</span>
             </h3>
-            <button type="button" class="btn btn-primary">
+            {{-- Giữ per_page + sort để quay lại đúng danh sách sau khi thêm --}}
+            <a href="{{ route('students/create', array_filter([config('pagination.per_page_param') => $students->perPage(), 'sort' => request('sort'), 'direction' => request('direction')])) }}" class="btn btn-primary">
                 <i class="bi bi-person-plus-fill me-1"></i>Add Student
-            </button>
+            </a>
         </div>
         <div id="studentListWrapper" class="list-loading-wrapper">
             <div id="studentListAlert" class="alert alert-danger m-3 d-none" role="alert"></div>

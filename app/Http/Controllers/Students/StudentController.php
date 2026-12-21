@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Students;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Students\CreateStudentRequest;
 use App\Models\MClass;
 use App\Models\SearchHistory;
 use App\Models\Student;
@@ -10,7 +11,10 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\View\View;
+use InvalidArgumentException;
 use Throwable;
 
 class StudentController extends Controller
@@ -86,6 +90,58 @@ class StudentController extends Controller
     }
 
     /**
+     * Create Student View
+     */
+    public function create(Request $request): View
+    {
+        return view('students.create', [
+            'listQuery' => $this->listQuery($request),
+            // Text của class đã chọn khi quay lại form do lỗi
+            'selectedClass' => (new MClass)->getClassOption((int) old('class_id')),
+        ]);
+    }
+
+    /**
+     * Lưu student mới.
+     * Thành công về danh sách trang 1, giữ per_page + sort; điều kiện search lấy lại từ search_histories.
+     */
+    public function store(CreateStudentRequest $request): RedirectResponse
+    {
+        $params = $request->validated();
+        $listQuery = $this->listQuery($request);
+
+        DB::beginTransaction();
+
+        try {
+            $student = $this->student->insert($params);
+
+            if ($student === false) {
+                throw new InvalidArgumentException('Unable to create student.');
+            }
+
+            DB::commit();
+
+            Log::info('Student created.', [
+                'student_id' => $student->id,
+                'student_code' => $student->student_code,
+                'created_by' => $request->user()->id,
+            ]);
+
+            return redirect()->route('students', $listQuery)->with('status', 'Student created successfully.');
+        } catch (InvalidArgumentException $e) {
+            DB::rollBack();
+            report($e);
+
+            return redirect()->route('students/create', $listQuery)->withInput()->with('error', $e->getMessage());
+        } catch (Throwable $e) {
+            DB::rollBack();
+            report($e);
+
+            return redirect()->route('students/create', $listQuery)->withInput()->with('error', __('custom.error_processing'));
+        }
+    }
+
+    /**
      * Option class cho select2 (AJAX): search theo class_name hoặc class_code.
      */
     public function classOptions(Request $request): JsonResponse
@@ -126,5 +182,17 @@ class StudentController extends Controller
         return $this->student->paginateListStudents($params, $perPage, $sort['column'], $sort['direction'])
             ->withPath(route('students'))
             ->appends($this->paginationQuery($params, $perPage) + $this->sortQuery($sort));
+    }
+
+    /**
+     * per_page + sort của danh sách students, giữ lại khi quay về /students.
+     *
+     * @return array<string, mixed>
+     */
+    private function listQuery(Request $request): array
+    {
+        $sort = $this->resolveSort($request, self::SORTABLE_COLUMNS);
+
+        return $this->paginationQuery([], $this->resolvePerPage($request)) + $this->sortQuery($sort);
     }
 }

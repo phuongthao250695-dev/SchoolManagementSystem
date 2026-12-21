@@ -22,7 +22,7 @@
             </a>
         </li>
         <li class="nav-item">
-            <a href="{{ route('students') }}" class="nav-link sidebar-link {{ request()->routeIs('students') ? 'active' : '' }}" title="Quản lý Student">
+            <a href="{{ route('students') }}" class="nav-link sidebar-link {{ request()->routeIs('students', 'students/create') ? 'active' : '' }}" title="Quản lý Student">
                 <i class="bi bi-person-badge-fill"></i>
                 <span class="sidebar-link-text">Quản lý Student</span>
             </a>
