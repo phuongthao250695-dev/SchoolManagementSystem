@@ -165,6 +165,57 @@ class MClass extends Model
             ->orderBy('c.id');
     }
 
+    /**
+     * Option class cho select2: school_year là năm hiện tại và 2 năm trước,
+     * search theo class_name hoặc class_code.
+     */
+    public function paginateClassOptions(?string $keyword, int $perPage): LengthAwarePaginator
+    {
+        $currentYear = now()->year;
+
+        $query = DB::table('m_classes')
+            ->select('id', 'class_name', 'class_code')
+            // So theo đầu chuỗi: đúng với cả dạng "2026" và "2026-2027"
+            ->where(function (Builder $query) use ($currentYear) {
+                foreach (range($currentYear - 2, $currentYear) as $year) {
+                    $query->orWhere('school_year', 'like', $year.'%');
+                }
+            });
+
+        if ($keyword !== null && $keyword !== '') {
+            $query->where(function (Builder $query) use ($keyword) {
+                $query->where('class_name', 'like', '%'.$keyword.'%')
+                    ->orWhere('class_code', 'like', '%'.$keyword.'%');
+            });
+        }
+
+        return $query->orderByDesc('school_year')
+            ->orderBy('class_name')
+            ->orderBy('id')
+            ->paginate($perPage)
+            ->through(fn ($item) => $this->toClassOption($item));
+    }
+
+    /**
+     * Option của 1 class (không giới hạn school_year), null nếu không tìm thấy.
+     *
+     * @return array{id: int, text: string}|null
+     */
+    public function getClassOption(int $id): ?array
+    {
+        $class = DB::table('m_classes')->select('id', 'class_name', 'class_code')->where('id', $id)->first();
+
+        return $class ? $this->toClassOption($class) : null;
+    }
+
+    /**
+     * @return array{id: int, text: string}
+     */
+    private function toClassOption(object $class): array
+    {
+        return ['id' => $class->id, 'text' => $class->class_name.' ('.$class->class_code.')'];
+    }
+
     public function removeHomeroomTeacher(int $user_id):bool
     {
         DB::table('m_classes')

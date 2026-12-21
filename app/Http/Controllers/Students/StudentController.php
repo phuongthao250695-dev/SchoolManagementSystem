@@ -1,0 +1,130 @@
+<?php
+
+namespace App\Http\Controllers\Students;
+
+use App\Http\Controllers\Controller;
+use App\Models\MClass;
+use App\Models\SearchHistory;
+use App\Models\Student;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+use Throwable;
+
+class StudentController extends Controller
+{
+    protected $student;
+
+    private const SORTABLE_COLUMNS = [
+        'student_code' => 's.student_code',
+        'full_name' => 's.full_name',
+        'address' => 's.address',
+        'class_name' => 'c.class_name',
+        'class_code' => 'c.class_code',
+        'school_year' => 'c.school_year',
+    ];
+
+    // Số option class mỗi lần load của select2
+    private const CLASS_OPTIONS_PER_PAGE = 20;
+
+    public function __construct()
+    {
+        $this->student = new Student;
+    }
+
+    /**
+     * List Students
+     */
+    public function index(Request $request): View|RedirectResponse
+    {
+        $searchHistory = new SearchHistory;
+        $params = $searchHistory->getSearchConditions($request->route()->getName());
+        $students = $this->paginateStudents($params, $request);
+
+        // ?page vượt quá trang cuối -> về trang cuối
+        if ($redirect = $this->redirectIfPageOutOfRange($students)) {
+            return $redirect;
+        }
+
+        return view('students.index', [
+            'search' => $params,
+            'students' => $students,
+            // Text của class đang chọn để hiển thị lại trên select2
+            'selectedClass' => (new MClass)->getClassOption((int) ($params['class_id'] ?? 0)),
+        ]);
+    }
+
+    /**
+     * Search student (AJAX)
+     */
+    public function search(Request $request): JsonResponse
+    {
+        $params = $request->post();
+
+        try {
+            $searchHistory = new SearchHistory;
+            $searchHistory->saveSearchConditions('students', $params);
+            $students = $this->paginateStudents($params, $request);
+
+            return response()->json([
+                'success' => true,
+                'total' => $students->total(),
+                'message' => $students->total() === 0 ? 'No students found.' : null,
+                'url' => $students->url(1),
+                'html' => view('students.partials.student-list', ['students' => $students])->render(),
+            ]);
+        } catch (Throwable $e) {
+            report($e);
+
+            return response()->json([
+                'success' => false,
+                'message' => __('custom.error_processing'),
+            ], 500);
+        }
+    }
+
+    /**
+     * Option class cho select2 (AJAX): search theo class_name hoặc class_code.
+     */
+    public function classOptions(Request $request): JsonResponse
+    {
+        $request->validate([
+            'keyword' => ['nullable', 'string', 'max:255'],
+            'page' => ['nullable', 'integer', 'min:1'],
+        ]);
+
+        try {
+            $classes = (new MClass)->paginateClassOptions($request->input('keyword'), self::CLASS_OPTIONS_PER_PAGE);
+
+            return response()->json([
+                'success' => true,
+                'results' => $classes->items(),
+                'more' => $classes->hasMorePages(),
+            ]);
+        } catch (Throwable $e) {
+            report($e);
+
+            return response()->json([
+                'success' => false,
+                'message' => __('custom.error_processing'),
+            ], 500);
+        }
+    }
+
+    /**
+     * Lấy danh sách students có phân trang.
+     *
+     * @param  array<string, mixed>  $params
+     */
+    private function paginateStudents(array $params, Request $request): LengthAwarePaginator
+    {
+        $perPage = $this->resolvePerPage($request);
+        $sort = $this->resolveSort($request, self::SORTABLE_COLUMNS);
+
+        return $this->student->paginateListStudents($params, $perPage, $sort['column'], $sort['direction'])
+            ->withPath(route('students'))
+            ->appends($this->paginationQuery($params, $perPage) + $this->sortQuery($sort));
+    }
+}

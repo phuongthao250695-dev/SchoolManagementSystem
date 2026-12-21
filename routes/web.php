@@ -4,6 +4,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Users\UserController;
 use App\Http\Controllers\Classes\MClassController;
+use App\Http\Controllers\Students\StudentController;
 use Illuminate\Support\Facades\Route;
 
 use Illuminate\Support\Facades\Mail;
@@ -59,6 +60,9 @@ Route::middleware('auth')->group(function () {
             Route::post('classes/update', [MClassController::class, 'update'])->name('classes/update');
             Route::post('classes/teacher-options', [MClassController::class, 'teacherOptions'])->name('classes/teacher-options');
             Route::post('classes/teacher-list', [MClassController::class, 'teacherList'])->name('classes/teacher-list');
+            Route::any('students', [StudentController::class, 'index'])->name('students');
+            Route::post('students/search', [StudentController::class, 'search'])->name('students/search');
+            Route::post('students/class-options', [StudentController::class, 'classOptions'])->name('students/class-options');
         });
 });
 
