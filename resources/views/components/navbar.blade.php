@@ -39,6 +39,12 @@
                 <span class="sidebar-link-text">Quản lý Subject</span>
             </a>
         </li>
+        <li class="nav-item">
+            <a href="{{ route('semesters') }}" class="nav-link sidebar-link {{ request()->routeIs('semesters', 'semesters/create', 'semesters/edit') ? 'active' : '' }}" title="Quản lý Semester">
+                <i class="bi bi-calendar-range-fill"></i>
+                <span class="sidebar-link-text">Quản lý Semester</span>
+            </a>
+        </li>
     </ul>
 
     @auth

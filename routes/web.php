@@ -6,6 +6,7 @@ use App\Http\Controllers\Users\UserController;
 use App\Http\Controllers\Classes\MClassController;
 use App\Http\Controllers\Students\StudentController;
 use App\Http\Controllers\Subjects\SubjectController;
+use App\Http\Controllers\Semesters\SemesterController;
 use Illuminate\Support\Facades\Route;
 
 use Illuminate\Support\Facades\Mail;
@@ -75,6 +76,13 @@ Route::middleware('auth')->group(function () {
             Route::match(['get', 'post'], 'subjects/edit', [SubjectController::class, 'edit'])->name('subjects/edit');
             Route::post('subjects/update', [SubjectController::class, 'update'])->name('subjects/update');
             Route::post('subjects/delete', [SubjectController::class, 'delete'])->name('subjects/delete');
+            Route::any('semesters', [SemesterController::class, 'index'])->name('semesters');
+            Route::post('semesters/search', [SemesterController::class, 'search'])->name('semesters/search');
+            Route::get('semesters/create', [SemesterController::class, 'create'])->name('semesters/create');
+            Route::post('semesters/store', [SemesterController::class, 'store'])->name('semesters/store');
+            Route::match(['get', 'post'], 'semesters/edit', [SemesterController::class, 'edit'])->name('semesters/edit');
+            Route::post('semesters/update', [SemesterController::class, 'update'])->name('semesters/update');
+            Route::post('semesters/inactive', [SemesterController::class, 'inactive'])->name('semesters/inactive');
         });
 });
 
