@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers\TeachingAssignments;
 
+use App\Enums\MClassGradeLevel;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\TeachingAssignments\CreateTeachingAssignmentRequest;
 use App\Models\MClass;
 use App\Models\SearchHistory;
 use App\Models\Semester;
@@ -13,7 +15,11 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use InvalidArgumentException;
 use Throwable;
 
 class TeachingAssignmentController extends Controller
@@ -113,6 +119,59 @@ class TeachingAssignmentController extends Controller
     }
 
     /**
+     * Create Teaching Assignment View
+     */
+    public function create(Request $request): View
+    {
+        $semester = (new Semester)->getCurrentSemesterOption();
+
+        return view('teaching-assignments.create', [
+            'listQuery' => $this->listQuery($request),
+            // Semester đang diễn ra, không cho sửa. Null nếu hiện không có semester nào
+            'currentSemester' => $semester,
+            // Text của các select2 khi quay lại form do lỗi
+            'selectedClass' => (new MClass)->getClassOption((int) old('class_id')),
+            'selectedTeacher' => (new Teacher)->getTeacherOption((int) old('teacher_id')),
+            'selectedSubject' => (new Subject)->getSubjectOption((int) old('subject_id')),
+        ]);
+    }
+
+    /**
+     * Lưu teaching assignment mới.
+     * Thành công về danh sách trang 1, giữ per_page + sort; điều kiện search lấy lại từ search_histories.
+     */
+    public function store(CreateTeachingAssignmentRequest $request): RedirectResponse
+    {
+        $params = $request->validated();
+        $listQuery = $this->listQuery($request);
+
+        DB::beginTransaction();
+
+        try {
+            $teachingAssignment = $this->teachingAssignment->insert($params);
+
+            DB::commit();
+
+            Log::info('Teaching assignment created.', [
+                'teaching_assignment_id' => $teachingAssignment->id,
+                'created_by' => $request->user()->id,
+            ]);
+
+            return redirect()->route('teaching-assignments', $listQuery)->with('status', 'Teaching assignment created successfully.');
+        } catch (InvalidArgumentException $e) {
+            DB::rollBack();
+            report($e);
+
+            return redirect()->route('teaching-assignments/create', $listQuery)->withInput()->with('error', $e->getMessage());
+        } catch (Throwable $e) {
+            DB::rollBack();
+            report($e);
+
+            return redirect()->route('teaching-assignments/create', $listQuery)->withInput()->with('error', __('custom.error_processing'));
+        }
+    }
+
+    /**
      * Option teacher cho select2 (AJAX): teacher có user active, search theo full_name hoặc teacher_code.
      */
     public function teacherOptions(Request $request): JsonResponse
@@ -130,6 +189,23 @@ class TeachingAssignmentController extends Controller
     public function classOptions(Request $request): JsonResponse
     {
         return $this->optionsResponse($request, fn (?string $keyword) => (new MClass)->paginateClassOptions($keyword, self::OPTIONS_PER_PAGE, false));
+    }
+
+    /**
+     * Option class cho select2 ở màn hình Add (AJAX): class chưa xóa thuộc khối grade_level,
+     * không giới hạn school_year. Chưa chọn khối thì không có option.
+     */
+    public function createClassOptions(Request $request): JsonResponse
+    {
+        $request->validate([
+            'grade_level' => ['nullable', Rule::enum(MClassGradeLevel::class)],
+        ]);
+
+        if (! $request->filled('grade_level')) {
+            return response()->json(['success' => true, 'results' => [], 'more' => false]);
+        }
+
+        return $this->optionsResponse($request, fn (?string $keyword) => (new MClass)->paginateClassOptions($keyword, self::OPTIONS_PER_PAGE, false, (int) $request->input('grade_level')));
     }
 
     /**
@@ -205,5 +281,17 @@ class TeachingAssignmentController extends Controller
         return $this->teachingAssignment->paginateListTeachingAssignments($params, $perPage, $sort['column'], $sort['direction'])
             ->withPath(route('teaching-assignments'))
             ->appends($this->paginationQuery($params, $perPage) + $this->sortQuery($sort));
+    }
+
+    /**
+     * per_page + sort của danh sách teaching assignments, giữ lại khi quay về danh sách.
+     *
+     * @return array<string, mixed>
+     */
+    private function listQuery(Request $request): array
+    {
+        $sort = $this->resolveSort($request, self::SORTABLE_COLUMNS);
+
+        return $this->paginationQuery([], $this->resolvePerPage($request)) + $this->sortQuery($sort);
     }
 }

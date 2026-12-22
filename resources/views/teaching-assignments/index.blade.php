@@ -93,10 +93,10 @@
                 Teaching Assignments List
                 <span id="teachingAssignmentTotal" class="badge rounded-pill status-badge status-closed ms-1">{{ $teachingAssignments->total() }}</span>
             </h3>
-            {{-- Chưa xử lý --}}
-            <button type="button" class="btn btn-primary">
+            {{-- Giữ per_page + sort để quay lại đúng danh sách sau khi thêm --}}
+            <a href="{{ route('teaching-assignments/create', array_filter([config('pagination.per_page_param') => $teachingAssignments->perPage(), 'sort' => request('sort'), 'direction' => request('direction')])) }}" class="btn btn-primary">
                 <i class="bi bi-plus-circle me-1"></i>Add Assignment
-            </button>
+            </a>
         </div>
         <div id="teachingAssignmentListWrapper" class="list-loading-wrapper">
             <div id="teachingAssignmentListAlert" class="alert alert-danger m-3 d-none" role="alert"></div>

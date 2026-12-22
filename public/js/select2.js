@@ -3,7 +3,8 @@
    - Load option bằng AJAX (POST keyword + page, có CSRF), search có debounce,
      cuộn xuống cuối danh sách để load trang tiếp theo, hiển thị loading khi chờ.
    - Bắn event jQuery trên phần tử .js-select2: select2:select (item), select2:clear, select2:search (keyword).
-   - window.CommonSelect2.clear(element)
+   - Tham số phụ: data-extra-source="#selector" -> gửi thêm name=value của phần tử đó trong mỗi request.
+   - window.CommonSelect2.clear(element), window.CommonSelect2.refresh(element)
    Dùng event delegation nên không cần khởi tạo, vẫn chạy với HTML nạp lại bằng AJAX.
    ========================================================= */
 (function ($) {
@@ -102,10 +103,18 @@
             }
         }
 
+        const data = { keyword: keyword, page: page };
+
+        // Tham số phụ lấy từ phần tử khác (vd select cấp độ cho select class)
+        const $extra = $($root.data('extraSource') || []);
+        if ($extra.length && $extra.attr('name')) {
+            data[$extra.attr('name')] = $extra.val();
+        }
+
         state.xhr = $.ajax({
             url: $root.data('url'),
             type: 'POST',
-            data: { keyword: keyword, page: page },
+            data: data,
             dataType: 'json',
             headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
             success: function (res) {
@@ -266,6 +275,21 @@
     window.CommonSelect2 = {
         clear: function (element) {
             clear($(element).closest('.js-select2'));
+        },
+        // Bắt buộc load lại option ở lần mở tiếp theo (khi tham số phụ đã đổi)
+        refresh: function (element) {
+            const $root = $(element).closest('.js-select2');
+            const state = getState($root);
+
+            if (state.xhr) {
+                state.xhr.abort();
+            }
+
+            state.keyword = null;
+            state.loading = false;
+            state.items = [];
+            $root.find('.js-select2-loading').addClass('d-none');
+            $root.find('.js-select2-results').empty();
         }
     };
 })(jQuery);

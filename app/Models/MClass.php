@@ -214,15 +214,19 @@ class MClass extends Model
 
     /**
      * Option class cho select2: class chưa bị xóa, school_year là năm hiện tại và 2 năm trước,
-     * search theo class_name hoặc class_code.
+     * search theo class_name hoặc class_code. Truyền $gradeLevel để chỉ lấy class của khối đó.
      */
-    public function paginateClassOptions(?string $keyword, int $perPage, bool $limitSchoolYear = true): LengthAwarePaginator
+    public function paginateClassOptions(?string $keyword, int $perPage, bool $limitSchoolYear = true, ?int $gradeLevel = null): LengthAwarePaginator
     {
         $currentYear = now()->year;
 
         $query = DB::table('m_classes')
             ->select('id', 'class_name', 'class_code')
             ->where('del_flg', 0);
+
+        if ($gradeLevel !== null) {
+            $query->where('grade_level', $gradeLevel);
+        }
 
         if ($limitSchoolYear) {
             $query->where(function (Builder $query) use ($currentYear) {

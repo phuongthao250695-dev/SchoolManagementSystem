@@ -18,6 +18,7 @@
         searchPlaceholder (tùy chọn) mặc định 'Search...'
         delay             (tùy chọn) thời gian chờ (ms) sau khi gõ mới search, mặc định 300
         invalid           (tùy chọn) true -> viền đỏ (lỗi validate)
+        extraSource       (tùy chọn) selector của input/select có name: giá trị của nó được gửi kèm mỗi request
 
     Event (jQuery) bắn ra trên phần tử #id:
         select2:select  (event, item)     chọn 1 option, item = { id, text }
@@ -26,6 +27,7 @@
 
     Gọi bằng JS:
         window.CommonSelect2.clear('#teacherSelect');   // xóa giá trị (có bắn select2:clear)
+        window.CommonSelect2.refresh('#teacherSelect'); // load lại option ở lần mở sau (khi extraSource đổi)
 --}}
 @pushOnce('styles')
     <link rel="stylesheet" href="{{ asset('css/select2.css') }}">
@@ -42,7 +44,8 @@
 <div id="{{ $id }}" class="select2-box js-select2"
      data-url="{{ $url }}"
      data-placeholder="{{ $select2Placeholder }}"
-     data-delay="{{ $delay ?? 300 }}">
+     data-delay="{{ $delay ?? 300 }}"
+     @if (! empty($extraSource)) data-extra-source="{{ $extraSource }}" @endif>
     <input type="hidden" class="js-select2-value" value="{{ $select2Value }}" @if (! empty($name)) name="{{ $name }}" @endif>
 
     <button type="button" class="form-select select2-selection js-select2-toggle {{ ! empty($invalid) ? 'is-invalid' : '' }}"

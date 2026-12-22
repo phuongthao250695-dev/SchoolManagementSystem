@@ -87,6 +87,9 @@ Route::middleware('auth')->group(function () {
             Route::post('semesters/inactive', [SemesterController::class, 'inactive'])->name('semesters/inactive');
             Route::any('teaching-assignments', [TeachingAssignmentController::class, 'index'])->name('teaching-assignments');
             Route::post('teaching-assignments/search', [TeachingAssignmentController::class, 'search'])->name('teaching-assignments/search');
+            Route::get('teaching-assignments/create', [TeachingAssignmentController::class, 'create'])->name('teaching-assignments/create');
+            Route::post('teaching-assignments/store', [TeachingAssignmentController::class, 'store'])->name('teaching-assignments/store');
+            Route::post('teaching-assignments/create-class-options', [TeachingAssignmentController::class, 'createClassOptions'])->name('teaching-assignments/create-class-options');
             Route::post('teaching-assignments/teacher-options', [TeachingAssignmentController::class, 'teacherOptions'])->name('teaching-assignments/teacher-options');
             Route::post('teaching-assignments/class-options', [TeachingAssignmentController::class, 'classOptions'])->name('teaching-assignments/class-options');
             Route::post('teaching-assignments/subject-options', [TeachingAssignmentController::class, 'subjectOptions'])->name('teaching-assignments/subject-options');

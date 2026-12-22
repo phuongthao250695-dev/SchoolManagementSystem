@@ -6,9 +6,41 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
+use InvalidArgumentException;
 
 class TeachingAssignment extends Model
 {
+    protected $fillable = [
+        'teacher_id',
+        'class_id',
+        'subject_id',
+        'semester_id',
+    ];
+
+    /**
+     * Thêm mới teaching assignment.
+     * Bộ (teacher, class, subject, semester) là unique kể cả bản ghi đã xóa logic nên kiểm tra trước khi insert.
+     *
+     * @param  array<string, mixed>  $params
+     *
+     * @throws InvalidArgumentException khi bộ giá trị đã tồn tại
+     */
+    public function insert(array $params = []): TeachingAssignment
+    {
+        $data = [
+            'teacher_id' => $params['teacher_id'],
+            'class_id' => $params['class_id'],
+            'subject_id' => $params['subject_id'],
+            'semester_id' => $params['semester_id'],
+        ];
+
+        if (TeachingAssignment::where($data)->exists()) {
+            throw new InvalidArgumentException('This teaching assignment already exists.');
+        }
+
+        return TeachingAssignment::create($data);
+    }
+
     /**
      * Danh sách teaching_assignments chưa bị xóa.
      *
