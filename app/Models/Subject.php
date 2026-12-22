@@ -30,6 +30,23 @@ class Subject extends Model
     }
 
     /**
+     * Danh sách subject chưa bị xóa (del_flg = 0) cho select2 multiple ở users/create, users/edit.
+     *
+     * @return array<int, array{id: int, code: string, name: string}>
+     */
+    public function getSubjectOptions(): array
+    {
+        return DB::table('subjects as s')
+            ->select('s.id', 's.code', 's.name')
+            ->where('s.del_flg', 0)
+            ->orderBy('s.name')
+            ->orderBy('s.id')
+            ->get()
+            ->map(fn ($item) => (array) $item)
+            ->all();
+    }
+
+    /**
      * Chi tiết 1 subject chưa bị xóa, trả [] nếu không tìm thấy.
      *
      * @return array<string, mixed>

@@ -19,7 +19,8 @@ class Teacher extends Model
         'phone',
         'address',
         'employment_date',
-        'resignation_date'
+        'resignation_date',
+        'subjects',
     ];
 
     public function user(): BelongsTo
@@ -45,6 +46,7 @@ class Teacher extends Model
             'phone' => $params['phone'],
             'employment_date' => $params['employment_date'],
             'resignation_date' => $params['resignation_date'] ?? null,
+            'subjects' => $this->encodeSubjects($params['subjects'] ?? []),
         ]);
 
         return $teacher;
@@ -82,7 +84,33 @@ class Teacher extends Model
             'phone' => $params['phone'] ?? null,
             'employment_date' => $params['employment_date'],
             'resignation_date' => $params['resignation_date'] ?? null,
+            'subjects' => $this->encodeSubjects($params['subjects'] ?? []),
         ]);
+    }
+
+    /**
+     * Chuyển danh sách subject id (select2 multiple gửi xuống) thành chuỗi lưu vào teachers.subjects, vd ["1","2"].
+     * Không chọn subject nào thì lưu NULL.
+     *
+     * @param  array<int, int|string>  $subjects
+     */
+    public function encodeSubjects(array $subjects = []): ?string
+    {
+        $subjects = array_values(array_unique(array_map('strval', $subjects)));
+
+        return $subjects === [] ? null : json_encode($subjects);
+    }
+
+    /**
+     * Chuyển chuỗi teachers.subjects (vd ["1","2"]) thành mảng subject id.
+     *
+     * @return array<int, string>
+     */
+    public function decodeSubjects(?string $subjects = null): array
+    {
+        $decoded = $subjects ? json_decode($subjects, true) : [];
+
+        return is_array($decoded) ? array_map('strval', $decoded) : [];
     }
 
     /**

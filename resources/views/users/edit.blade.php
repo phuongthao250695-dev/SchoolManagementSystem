@@ -139,6 +139,23 @@
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
                             </div>
+                            <div class="col-12">
+                                <label for="subjects" class="form-label small fw-semibold text-body-secondary">Subjects</label>
+                                @include('components.common.select2-multiple', [
+                                    'id'          => 'subjectSelect',
+                                    'name'        => 'subjects',
+                                    'options'     => $subjectOptions ?? [],
+                                    'selected'    => old('subjects', $selectedSubjects ?? []),
+                                    'placeholder' => '-- Select subjects --',
+                                    'invalid'     => $errors->has('subjects') || $errors->has('subjects.*'),
+                                ])
+                                @error('subjects')
+                                    <div class="invalid-feedback d-block">{{ $message }}</div>
+                                @enderror
+                                @error('subjects.*')
+                                    <div class="invalid-feedback d-block">{{ $message }}</div>
+                                @enderror
+                            </div>
                         </div>
                     </div>
                 </section>

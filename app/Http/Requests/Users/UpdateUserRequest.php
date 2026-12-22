@@ -45,6 +45,8 @@ class UpdateUserRequest extends FormRequest
             'phone' => ['nullable', 'digits_between:1,11'],
             'address' => ['nullable', 'string'],
             'resignation_date' => ['nullable', 'date', 'after_or_equal:employment_date'],
+            'subjects' => ['nullable', 'array'],
+            'subjects.*' => ['integer', Rule::exists('subjects', 'id')->where('del_flg', 0)],
         ];
     }
 

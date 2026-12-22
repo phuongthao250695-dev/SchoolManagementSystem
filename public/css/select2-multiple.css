@@ -1,0 +1,115 @@
+/* =========================================================
+   Select2 multiple - components/common/select2-multiple
+   Component riêng, class tiền tố select2m- để không ảnh hưởng select2 dùng chung
+   ========================================================= */
+
+.select2m-box {
+    position: relative;
+}
+
+/* Ô hiển thị: các tag đã chọn, tự xuống dòng khi nhiều */
+.select2m-selection {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem;
+    min-height: calc(1.5em + 0.75rem + 2px);
+    height: auto;
+    padding-right: 2.25rem;
+    cursor: pointer;
+}
+
+.select2m-placeholder {
+    color: #6b7280;
+}
+
+.js-select2m-tags {
+    display: contents;
+}
+
+.select2m-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    max-width: 100%;
+    padding: 0 0.4rem;
+    font-size: 0.85rem;
+    color: var(--sidebar-active-bg);
+    background-color: rgba(61, 90, 241, 0.1);
+    border-radius: 0.25rem;
+}
+
+.select2m-tag-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.select2m-tag-remove {
+    padding: 0;
+    font-size: 1rem;
+    line-height: 1;
+    color: inherit;
+    background: none;
+    border: 0;
+}
+
+.select2m-tag-remove:hover {
+    color: #dc2626;
+}
+
+/* Dropdown: ô search + danh sách option */
+.select2m-dropdown {
+    position: absolute;
+    top: calc(100% + 0.25rem);
+    left: 0;
+    right: 0;
+    z-index: 1060;
+    background-color: #ffffff;
+    border: 1px solid #eef0f5;
+    border-radius: var(--admin-radius);
+    box-shadow: 0 8px 20px rgba(20, 33, 61, 0.12);
+}
+
+.select2m-search {
+    padding: 0.5rem;
+    border-bottom: 1px solid #eef0f5;
+}
+
+.select2m-results {
+    max-height: 15rem;
+    margin: 0;
+    padding: 0.25rem 0;
+    overflow-y: auto;
+    list-style: none;
+}
+
+.select2m-option {
+    padding: 0.4rem 0.75rem;
+    font-size: 0.925rem;
+    cursor: pointer;
+    word-break: break-word;
+}
+
+.select2m-option-code {
+    color: #6b7280;
+}
+
+.select2m-option.highlighted {
+    background-color: rgba(61, 90, 241, 0.08);
+}
+
+.select2m-option.selected {
+    font-weight: 600;
+    color: var(--sidebar-active-bg);
+}
+
+.select2m-message {
+    padding: 0.4rem 0.75rem;
+    font-size: 0.875rem;
+    color: #6b7280;
+}
+
+.select2m-message.d-none {
+    display: none !important;
+}

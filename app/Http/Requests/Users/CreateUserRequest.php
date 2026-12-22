@@ -35,7 +35,9 @@ class CreateUserRequest extends FormRequest
             ],
             'role' => ['required'],
             // 'teacher_code' => ['required'],
-            'employment_date' => ['required', 'date']
+            'employment_date' => ['required', 'date'],
+            'subjects' => ['nullable', 'array'],
+            'subjects.*' => ['integer', Rule::exists('subjects', 'id')->where('del_flg', 0)],
         ];
     }
 

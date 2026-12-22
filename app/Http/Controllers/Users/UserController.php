@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Users;
 use App\Enums\UserRole;
 use App\Models\User;
 use App\Models\Teacher;
+use App\Models\Subject;
 use App\Models\SearchHistory;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Users\CreateUserRequest;
@@ -110,7 +111,9 @@ class UserController extends Controller
      */
     public function create(Request $request): View
     {
-        return view('users.create');
+        return view('users.create', [
+            'subjectOptions' => (new Subject())->getSubjectOptions(),
+        ]);
     }
 
     public function store(CreateUserRequest $request): RedirectResponse
@@ -171,6 +174,10 @@ class UserController extends Controller
         if (empty($user)) {
             return redirect()->route('users')->with('error', 'User not found.');
         }
+
+        // subjects: chuỗi teachers.subjects -> mảng id đang chọn cho select2 multiple
+        $user['selectedSubjects'] = (new Teacher())->decodeSubjects($user['subjects'] ?? null);
+        $user['subjectOptions'] = (new Subject())->getSubjectOptions();
 
         return view('users.edit', $user);
     }

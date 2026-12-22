@@ -64,14 +64,6 @@
                     <div class="card-body px-4 py-3">
                         <div class="row g-3">
                             <div class="col-12 col-md-6">
-                                <label for="teacher_code" class="form-label small fw-semibold text-body-secondary">Teacher Code</label>
-                                <input type="text" id="teacher_code" name="teacher_code" value="{{ old('teacher_code') }}"
-                                       class="form-control @error('teacher_code') is-invalid @enderror" placeholder="Enter teacher code" disabled>
-                                @error('teacher_code')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-                            <div class="col-12 col-md-6">
                                 <label for="employment_date" class="form-label small fw-semibold text-body-secondary">Employment Date</label>
                                 <input type="text" id="employment_date" name="employment_date" value="{{ old('employment_date') }}"
                                        class="form-control js-datepicker @error('employment_date') is-invalid @enderror">
@@ -113,6 +105,23 @@
                                        class="form-control @error('address') is-invalid @enderror" placeholder="Enter address">
                                 @error('address')
                                     <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+                            <div class="col-12">
+                                <label for="subjects" class="form-label small fw-semibold text-body-secondary">Subjects</label>
+                                @include('components.common.select2-multiple', [
+                                    'id'          => 'subjectSelect',
+                                    'name'        => 'subjects',
+                                    'options'     => $subjectOptions ?? [],
+                                    'selected'    => old('subjects', []),
+                                    'placeholder' => '-- Select subjects --',
+                                    'invalid'     => $errors->has('subjects') || $errors->has('subjects.*'),
+                                ])
+                                @error('subjects')
+                                    <div class="invalid-feedback d-block">{{ $message }}</div>
+                                @enderror
+                                @error('subjects.*')
+                                    <div class="invalid-feedback d-block">{{ $message }}</div>
                                 @enderror
                             </div>
                         </div>

@@ -289,7 +289,8 @@ class User extends Authenticatable
                 't.phone',
                 't.address',
                 't.employment_date',
-                't.resignation_date'
+                't.resignation_date',
+                't.subjects'
             )
             ->first();
 
