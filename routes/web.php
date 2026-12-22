@@ -89,6 +89,10 @@ Route::middleware('auth')->group(function () {
             Route::post('teaching-assignments/search', [TeachingAssignmentController::class, 'search'])->name('teaching-assignments/search');
             Route::get('teaching-assignments/create', [TeachingAssignmentController::class, 'create'])->name('teaching-assignments/create');
             Route::post('teaching-assignments/store', [TeachingAssignmentController::class, 'store'])->name('teaching-assignments/store');
+            Route::match(['get', 'post'], 'teaching-assignments/edit', [TeachingAssignmentController::class, 'editByClass'])->name('teaching-assignments/edit');
+            Route::post('teaching-assignments/store-by-class', [TeachingAssignmentController::class, 'storeByClass'])->name('teaching-assignments/store-by-class');
+            Route::post('teaching-assignments/update-by-class', [TeachingAssignmentController::class, 'updateByClass'])->name('teaching-assignments/update-by-class');
+            Route::post('teaching-assignments/teacher-options-by-subject', [TeachingAssignmentController::class, 'teacherOptionsBySubject'])->name('teaching-assignments/teacher-options-by-subject');
             Route::post('teaching-assignments/create-class-options', [TeachingAssignmentController::class, 'createClassOptions'])->name('teaching-assignments/create-class-options');
             Route::post('teaching-assignments/teacher-options', [TeachingAssignmentController::class, 'teacherOptions'])->name('teaching-assignments/teacher-options');
             Route::post('teaching-assignments/class-options', [TeachingAssignmentController::class, 'classOptions'])->name('teaching-assignments/class-options');

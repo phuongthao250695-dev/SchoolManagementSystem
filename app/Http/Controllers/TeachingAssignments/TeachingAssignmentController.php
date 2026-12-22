@@ -5,6 +5,7 @@ namespace App\Http\Controllers\TeachingAssignments;
 use App\Enums\MClassGradeLevel;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\TeachingAssignments\CreateTeachingAssignmentRequest;
+use App\Http\Requests\TeachingAssignments\UpdateTeachingAssignmentByClassRequest;
 use App\Models\MClass;
 use App\Models\SearchHistory;
 use App\Models\Semester;
@@ -172,6 +173,138 @@ class TeachingAssignmentController extends Controller
     }
 
     /**
+     * Màn hình phân công giảng dạy theo class + học kỳ (mở từ nút Change Assignments của classes/edit).
+     * Nhận class_id, semester_id (POST hoặc GET).
+     */
+    public function editByClass(Request $request): View|RedirectResponse
+    {
+        $request->validate([
+            'class_id' => 'required|integer',
+            'semester_id' => 'required|integer',
+        ]);
+
+        $class = (new MClass)->getClassDetail((int) $request->input('class_id'));
+
+        if (empty($class) || $class['del_flg']) {
+            return redirect()->route('classes')->with('error', 'Class not found.');
+        }
+
+        $semester = (new Semester)->getSemesterOption((int) $request->input('semester_id'));
+
+        if ($semester === null) {
+            return redirect()->route('classes/edit', ['id' => $class['id']])->with('error', 'Semester not found.');
+        }
+
+        return view('teaching-assignments.edit', [
+            'class' => $class,
+            'semester' => $semester,
+            'assignments' => $this->teachingAssignment->getAssignmentsByClassAndSemester((int) $class['id'], (int) $semester['id']),
+        ]);
+    }
+
+    /**
+     * Thêm teaching assignment cho 1 class trong 1 học kỳ (AJAX). Môn học đã có trong class thì báo lỗi.
+     * Thành công trả lại danh sách assignments của class để cập nhật màn hình.
+     */
+    public function storeByClass(CreateTeachingAssignmentRequest $request): JsonResponse
+    {
+        $params = $request->validated();
+
+        DB::beginTransaction();
+
+        try {
+            if ($this->teachingAssignment->existsSubjectInClass((int) $params['class_id'], (int) $params['semester_id'], (int) $params['subject_id'])) {
+                throw new InvalidArgumentException('This subject has already been assigned to this class.');
+            }
+
+            if (! (new Teacher)->canTeachSubject((int) $params['teacher_id'], (int) $params['subject_id'])) {
+                throw new InvalidArgumentException('The selected teacher is not available for this subject.');
+            }
+
+            $teachingAssignment = $this->teachingAssignment->insert($params);
+
+            DB::commit();
+
+            Log::info('Teaching assignment created by class.', [
+                'teaching_assignment_id' => $teachingAssignment->id,
+                'created_by' => $request->user()->id,
+            ]);
+
+            return $this->classAssignmentsResponse((int) $params['class_id'], (int) $params['semester_id']);
+        } catch (InvalidArgumentException $e) {
+            DB::rollBack();
+            report($e);
+
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 422);
+        } catch (Throwable $e) {
+            DB::rollBack();
+            report($e);
+
+            return response()->json(['success' => false, 'message' => __('custom.error_processing')], 500);
+        }
+    }
+
+    /**
+     * Đổi giáo viên của 1 teaching assignment thuộc class + học kỳ (AJAX). Không đổi môn học.
+     */
+    public function updateByClass(UpdateTeachingAssignmentByClassRequest $request): JsonResponse
+    {
+        $params = $request->validated();
+
+        DB::beginTransaction();
+
+        try {
+            $teachingAssignment = $this->teachingAssignment->updateTeacherByClass(
+                (int) $params['id'],
+                (int) $params['class_id'],
+                (int) $params['semester_id'],
+                (int) $params['teacher_id'],
+            );
+
+            if ($teachingAssignment === false) {
+                throw new InvalidArgumentException('Unable to update teaching assignment.');
+            }
+
+            DB::commit();
+
+            Log::info('Teaching assignment updated by class.', [
+                'teaching_assignment_id' => $teachingAssignment->id,
+                'teacher_id' => $teachingAssignment->teacher_id,
+                'updated_by' => $request->user()->id,
+            ]);
+
+            return $this->classAssignmentsResponse((int) $params['class_id'], (int) $params['semester_id']);
+        } catch (InvalidArgumentException $e) {
+            DB::rollBack();
+            report($e);
+
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 422);
+        } catch (Throwable $e) {
+            DB::rollBack();
+            report($e);
+
+            return response()->json(['success' => false, 'message' => __('custom.error_processing')], 500);
+        }
+    }
+
+    /**
+     * Option teacher cho select2 theo subject (AJAX): teacher có user active và có dạy subject_id.
+     * Chưa chọn subject thì không có option.
+     */
+    public function teacherOptionsBySubject(Request $request): JsonResponse
+    {
+        $request->validate([
+            'subject_id' => ['nullable', 'integer'],
+        ]);
+
+        if (! $request->filled('subject_id')) {
+            return response()->json(['success' => true, 'results' => [], 'more' => false]);
+        }
+
+        return $this->optionsResponse($request, fn (?string $keyword) => (new Teacher)->paginateTeacherOptionsBySubject($keyword, self::OPTIONS_PER_PAGE, (int) $request->input('subject_id')));
+    }
+
+    /**
      * Option teacher cho select2 (AJAX): teacher có user active, search theo full_name hoặc teacher_code.
      */
     public function teacherOptions(Request $request): JsonResponse
@@ -222,6 +355,20 @@ class TeachingAssignmentController extends Controller
     public function semesterOptions(Request $request): JsonResponse
     {
         return $this->optionsResponse($request, fn (?string $keyword) => (new Semester)->paginateSemesterOptions($keyword, self::OPTIONS_PER_PAGE));
+    }
+
+    /**
+     * Response JSON danh sách assignments của class trong học kỳ (HTML partial + tổng số).
+     */
+    private function classAssignmentsResponse(int $classId, int $semesterId): JsonResponse
+    {
+        $assignments = $this->teachingAssignment->getAssignmentsByClassAndSemester($classId, $semesterId);
+
+        return response()->json([
+            'success' => true,
+            'total' => count($assignments),
+            'html' => view('teaching-assignments.partials.class-assignment-list', ['assignments' => $assignments])->render(),
+        ]);
     }
 
     /**

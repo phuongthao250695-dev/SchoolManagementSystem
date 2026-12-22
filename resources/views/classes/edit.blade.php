@@ -111,8 +111,9 @@
                     <div id="assignmentContent">
                         @include('classes.partials.assignment-list', ['assignments' => $assignments])
                         <div class="px-4 py-3 border-top">
-                            {{-- Chưa xử lý --}}
-                            <button type="button" class="btn btn-outline-primary">
+                            {{-- Submit form #assignmentChangeForm (không lồng form trong form edit) --}}
+                            <button type="submit" form="assignmentChangeForm" class="btn btn-outline-primary"
+                                    @disabled($del_flg || empty($currentSemesterId))>
                                 <i class="bi bi-pencil-square me-1"></i>Change Assignments
                             </button>
                         </div>
@@ -211,6 +212,13 @@
         @foreach ($listQuery as $queryName => $queryValue)
             <input type="hidden" name="{{ $queryName }}" value="{{ $queryValue }}">
         @endforeach
+    </form>
+
+    {{-- Nút Change Assignments mở màn hình teaching-assignments/edit theo class + học kỳ hiện tại --}}
+    <form id="assignmentChangeForm" method="POST" action="{{ route('teaching-assignments/edit') }}">
+        @csrf
+        <input type="hidden" name="class_id" value="{{ $id }}">
+        <input type="hidden" name="semester_id" value="{{ $currentSemesterId ?? '' }}">
     </form>
 
     {{-- Nút Detail ở danh sách học sinh submit form này (name="id" lấy từ nút được bấm) --}}

@@ -687,3 +687,15 @@ body.teacher-popup-open {
     gap: 0.5rem;
     border-top: 1px solid #eef0f5;
 }
+
+/* ---------------------------------------------------------
+   Assignment popup (teaching-assignments/edit - Add / Edit assignment)
+   Dùng lại khung .teacher-popup, chỉ thu hẹp dialog
+   --------------------------------------------------------- */
+.assignment-popup-dialog {
+    max-width: 32rem;
+}
+
+.assignment-popup-body {
+    padding: 1rem 1.5rem;
+}

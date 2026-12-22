@@ -7,6 +7,7 @@ use App\Http\Requests\Classes\CreateMClassRequest;
 use App\Http\Requests\Classes\UpdateMClassRequest;
 use App\Models\MClass;
 use App\Models\SearchHistory;
+use App\Models\Semester;
 use App\Models\Student;
 use App\Models\Teacher;
 use App\Models\TeachingAssignment;
@@ -183,6 +184,7 @@ class MClassController extends Controller
             'listQuery' => $listQuery,
             'students' => (new Student)->getStudentsByClass((int) $class['id']),
             'assignments' => (new TeachingAssignment)->getAssignmentsByClass((int) $class['id']),
+            'currentSemesterId' => (new Semester)->getCurrentSemesterOption()['id'] ?? null,
             'historyAssignments' => (new TeachingAssignment)->getHistoryAssignmentsByClass((int) $class['id']),
         ]);
     }

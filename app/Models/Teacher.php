@@ -154,6 +154,39 @@ class Teacher extends Model
     }
 
     /**
+     * Điều kiện teacher có dạy subject: teachers.subjects lưu chuỗi JSON các subject id, vd ["1","12"].
+     */
+    protected function whereSubject(Builder $query, int $subjectId): Builder
+    {
+        return $query->where('t.subjects', 'like', '%"' . $subjectId . '"%');
+    }
+
+    /**
+     * Option teacher cho select2 theo subject (màn hình teaching-assignments/edit):
+     * teacher có user đang active và có dạy subject. Text là full_name, không có thì lấy users.name.
+     */
+    public function paginateTeacherOptionsBySubject(?string $keyword, int $perPage, int $subjectId): LengthAwarePaginator
+    {
+        $query = $this->activeTeachersQuery()
+            ->selectRaw('t.id, COALESCE(t.full_name, u.name) as text')
+            ->orderByRaw('COALESCE(t.full_name, u.name)')
+            ->orderBy('t.id');
+
+        $query = $this->whereSubject($query, $subjectId);
+        $query = $this->whereKeyword($query, $keyword);
+
+        return $query->paginate($perPage)->through(fn ($item) => ['id' => $item->id, 'text' => $item->text]);
+    }
+
+    /**
+     * Teacher có user đang active và có dạy subject hay không.
+     */
+    public function canTeachSubject(int $teacherId, int $subjectId): bool
+    {
+        return $this->whereSubject($this->activeTeachersQuery(), $subjectId)->where('t.id', $teacherId)->exists();
+    }
+
+    /**
      * Option của 1 teacher có user đang active, null nếu không tìm thấy.
      *
      * @return array{id: int, text: string}|null
