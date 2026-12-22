@@ -9,6 +9,7 @@ use App\Models\MClass;
 use App\Models\SearchHistory;
 use App\Models\Student;
 use App\Models\Teacher;
+use App\Models\TeachingAssignment;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -181,6 +182,8 @@ class MClassController extends Controller
         return view('classes.edit', $class + [
             'listQuery' => $listQuery,
             'students' => (new Student)->getStudentsByClass((int) $class['id']),
+            'assignments' => (new TeachingAssignment)->getAssignmentsByClass((int) $class['id']),
+            'historyAssignments' => (new TeachingAssignment)->getHistoryAssignmentsByClass((int) $class['id']),
         ]);
     }
 

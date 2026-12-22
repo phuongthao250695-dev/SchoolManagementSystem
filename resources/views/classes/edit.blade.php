@@ -97,6 +97,46 @@
                 </section>
             </div>
 
+            {{-- ===== Danh sách phân công giảng dạy của class (học kỳ đang diễn ra) ===== --}}
+            <div class="col-12">
+                <section class="card panel-card">
+                    <div class="card-header panel-header d-flex align-items-center gap-2">
+                        <button id="btnToggleAssignments" type="button" class="btn btn-sm btn-link p-0 text-decoration-none d-flex align-items-center gap-2"
+                                aria-expanded="true" aria-controls="assignmentContent">
+                            <i id="assignmentArrow" class="bi bi-chevron-down"></i>
+                            <h3 class="panel-title mb-0"><i class="bi bi-journal-text me-2"></i>Assignments</h3>
+                        </button>
+                        <span class="badge rounded-pill text-bg-secondary">{{ count($assignments) }}</span>
+                    </div>
+                    <div id="assignmentContent">
+                        @include('classes.partials.assignment-list', ['assignments' => $assignments])
+                        <div class="px-4 py-3 border-top">
+                            {{-- Chưa xử lý --}}
+                            <button type="button" class="btn btn-outline-primary">
+                                <i class="bi bi-pencil-square me-1"></i>Change Assignments
+                            </button>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            {{-- ===== Lịch sử phân công giảng dạy của class (các học kỳ trước trong cùng năm học), mặc định đóng ===== --}}
+            <div class="col-12">
+                <section class="card panel-card">
+                    <div class="card-header panel-header d-flex align-items-center gap-2">
+                        <button id="btnToggleHistoryAssignments" type="button" class="btn btn-sm btn-link p-0 text-decoration-none d-flex align-items-center gap-2"
+                                aria-expanded="false" aria-controls="historyAssignmentContent">
+                            <i id="historyAssignmentArrow" class="bi bi-chevron-right"></i>
+                            <h3 class="panel-title mb-0"><i class="bi bi-clock-history me-2"></i>Assignments History</h3>
+                        </button>
+                        <span class="badge rounded-pill text-bg-secondary">{{ count($historyAssignments) }}</span>
+                    </div>
+                    <div id="historyAssignmentContent" class="d-none">
+                        @include('classes.partials.assignment-list', ['assignments' => $historyAssignments])
+                    </div>
+                </section>
+            </div>
+
             {{-- ===== Khu vực 2: giáo viên chủ nhiệm (chỉ xem, không sửa) ===== --}}
             <div class="col-12">
                 <section class="card panel-card">
@@ -229,11 +269,29 @@
         const $teacherId = $('#homeroomTeacherId');
         const $btnRemove = $('#btnRemoveTeacher');
 
+        // Đóng/mở khu vực Assignments (mặc định mở)
+        $('#btnToggleAssignments').on('click', function () {
+            const $content = $('#assignmentContent');
+            const willShow = $content.hasClass('d-none');
+            $content.toggleClass('d-none', !willShow);
+            $(this).attr('aria-expanded', willShow);
+            $('#assignmentArrow').toggleClass('bi-chevron-down', willShow).toggleClass('bi-chevron-right', !willShow);
+        });
+
         // Remove giáo viên chủ nhiệm: xóa thông tin trên màn hình, homeroom_teacher_id = NULL (lưu khi bấm Save)
         $btnRemove.on('click', function () {
             $teacherId.val('');
             $('.js-teacher-info').val('');
             $btnRemove.addClass('d-none');
+        });
+
+        // Đóng/mở khu vực Assignments History (mặc định đóng)
+        $('#btnToggleHistoryAssignments').on('click', function () {
+            const $content = $('#historyAssignmentContent');
+            const willShow = $content.hasClass('d-none');
+            $content.toggleClass('d-none', !willShow);
+            $(this).attr('aria-expanded', willShow);
+            $('#historyAssignmentArrow').toggleClass('bi-chevron-down', willShow).toggleClass('bi-chevron-right', !willShow);
         });
 
         // ================= Popup đổi giáo viên chủ nhiệm =================

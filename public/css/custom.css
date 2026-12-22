@@ -307,12 +307,14 @@
 }
 
 /* Danh sách học sinh ở classes/edit: cuộn dọc khi quá nhiều dòng, giữ tiêu đề cột */
-.class-student-list {
+.class-student-list,
+.class-assignment-list {
     max-height: 24rem;
     overflow-y: auto;
 }
 
-.class-student-list thead th {
+.class-student-list thead th,
+.class-assignment-list thead th {
     position: sticky;
     top: 0;
     z-index: 1;

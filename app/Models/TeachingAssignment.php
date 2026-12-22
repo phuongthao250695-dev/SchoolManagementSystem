@@ -78,6 +78,87 @@ class TeachingAssignment extends Model
     }
 
     /**
+     * Danh sách teaching_assignments chưa xóa của 1 class, thuộc học kỳ đang diễn ra (start_date <= hôm nay <= end_date).
+     * Không phân trang, không sort.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function getAssignmentsByClass(int $classId): array
+    {
+        $today = now()->toDateString();
+
+        return DB::table('teaching_assignments as ta')
+            ->leftJoin('semesters as s', 's.id', '=', 'ta.semester_id')
+            ->leftJoin('teachers as t', 't.id', '=', 'ta.teacher_id')
+            ->leftJoin('users as u', 'u.id', '=', 't.user_id')
+            ->leftJoin('subjects as sub', 'sub.id', '=', 'ta.subject_id')
+            ->leftJoin('m_classes as c', 'c.id', '=', 'ta.class_id')
+            ->select(
+                'ta.id',
+                'sub.code as subject_code',
+                'sub.name as subject_name',
+                'u.name as user_name',
+                's.name as semester_name',
+                's.school_year',
+            )
+            ->where('ta.class_id', $classId)
+            ->where('ta.del_flg', 0)
+            ->where('s.start_date', '<=', $today)
+            ->where('s.end_date', '>=', $today)
+            ->orderBy('ta.id')
+            ->get()
+            ->map(fn ($item) => (array) $item)
+            ->all();
+    }
+
+    /**
+     * Lịch sử teaching_assignments chưa xóa của 1 class: các học kỳ trước học kỳ hiện tại trong cùng school_year.
+     * Học kỳ hiện tại: start_date <= hôm nay <= end_date (nhiều học kỳ khớp thì lấy start_date muộn nhất).
+     * Không có học kỳ hiện tại hoặc chưa có học kỳ nào trước đó thì trả về mảng rỗng. Không phân trang.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function getHistoryAssignmentsByClass(int $classId): array
+    {
+        $today = now()->toDateString();
+
+        $current = DB::table('semesters')
+            ->select('school_year', 'start_date')
+            ->where('start_date', '<=', $today)
+            ->where('end_date', '>=', $today)
+            ->orderByDesc('start_date')
+            ->first();
+
+        if ($current === null) {
+            return [];
+        }
+
+        return DB::table('teaching_assignments as ta')
+            ->leftJoin('semesters as s', 's.id', '=', 'ta.semester_id')
+            ->leftJoin('teachers as t', 't.id', '=', 'ta.teacher_id')
+            ->leftJoin('users as u', 'u.id', '=', 't.user_id')
+            ->leftJoin('subjects as sub', 'sub.id', '=', 'ta.subject_id')
+            ->leftJoin('m_classes as c', 'c.id', '=', 'ta.class_id')
+            ->select(
+                'ta.id',
+                'sub.code as subject_code',
+                'sub.name as subject_name',
+                'u.name as user_name',
+                's.name as semester_name',
+                's.school_year',
+            )
+            ->where('ta.class_id', $classId)
+            ->where('ta.del_flg', 0)
+            ->where('s.school_year', $current->school_year)
+            ->where('s.end_date', '<', $current->start_date)
+            ->orderBy('s.start_date')
+            ->orderBy('ta.id')
+            ->get()
+            ->map(fn ($item) => (array) $item)
+            ->all();
+    }
+
+    /**
      * @param  array<string, mixed>  $params  teacher_id, class_id, subject_id, semester_id, grade_level
      */
     public function whereConditions(Builder $query, array $params = []): Builder
