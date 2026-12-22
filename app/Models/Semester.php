@@ -90,6 +90,73 @@ class Semester extends Model
     }
 
     /**
+     * Option semester cho select2: semester Active (status = 0), search theo name hoặc school_year.
+     */
+    public function paginateSemesterOptions(?string $keyword, int $perPage): LengthAwarePaginator
+    {
+        $query = DB::table('semesters')
+            ->select('id', 'name', 'school_year')
+            ->where('status', SemesterStatus::Active->value);
+
+        if ($keyword !== null && $keyword !== '') {
+            $query->where(function (Builder $query) use ($keyword) {
+                $query->where('name', 'like', '%'.$keyword.'%')
+                    ->orWhere('school_year', 'like', '%'.$keyword.'%');
+            });
+        }
+
+        return $query->orderByDesc('start_date')
+            ->orderBy('id')
+            ->paginate($perPage)
+            ->through(fn ($item) => $this->toSemesterOption($item));
+    }
+
+    /**
+     * Option của 1 semester Active, null nếu không tìm thấy.
+     *
+     * @return array{id: int, text: string}|null
+     */
+    public function getSemesterOption(int $id): ?array
+    {
+        $semester = DB::table('semesters')
+            ->select('id', 'name', 'school_year')
+            ->where('id', $id)
+            ->where('status', SemesterStatus::Active->value)
+            ->first();
+
+        return $semester ? $this->toSemesterOption($semester) : null;
+    }
+
+    /**
+     * Option của semester Active đang diễn ra (start_date <= hôm nay <= end_date), null nếu không có.
+     *
+     * @return array{id: int, text: string}|null
+     */
+    public function getCurrentSemesterOption(): ?array
+    {
+        $today = now()->toDateString();
+
+        $semester = DB::table('semesters')
+            ->select('id', 'name', 'school_year')
+            ->where('status', SemesterStatus::Active->value)
+            ->whereDate('start_date', '<=', $today)
+            ->whereDate('end_date', '>=', $today)
+            ->orderByDesc('start_date')
+            ->orderBy('id')
+            ->first();
+
+        return $semester ? $this->toSemesterOption($semester) : null;
+    }
+
+    /**
+     * @return array{id: int, text: string}
+     */
+    private function toSemesterOption(object $semester): array
+    {
+        return ['id' => $semester->id, 'text' => $semester->name.' ('.$semester->school_year.')'];
+    }
+
+    /**
      * @param  array<string, mixed>  $params
      */
     public function paginateListSemesters(array $params, int $perPage, ?string $sortColumn = null, ?string $sortDirection = null): LengthAwarePaginator

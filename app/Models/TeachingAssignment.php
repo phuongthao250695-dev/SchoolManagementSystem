@@ -2,9 +2,83 @@
 
 namespace App\Models;
 
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Query\Builder;
+use Illuminate\Support\Facades\DB;
 
 class TeachingAssignment extends Model
 {
-    //
+    /**
+     * Danh sách teaching_assignments chưa bị xóa.
+     *
+     * @param  array<string, mixed>  $params
+     */
+    public function paginateListTeachingAssignments(array $params, int $perPage, ?string $sortColumn = null, ?string $sortDirection = null): LengthAwarePaginator
+    {
+        $query = $this->listTeachingAssignmentsQuery();
+        $query = $this->whereConditions($query, $params);
+        $query = $this->sortConditions($query, $sortColumn, $sortDirection);
+
+        return $query->paginate($perPage)->through(fn ($item) => (array) $item);
+    }
+
+    protected function listTeachingAssignmentsQuery(): Builder
+    {
+        return DB::table('teaching_assignments as ta')
+            ->leftJoin('semesters as s', 's.id', '=', 'ta.semester_id')
+            ->leftJoin('teachers as t', 't.id', '=', 'ta.teacher_id')
+            ->leftJoin('users as u', 'u.id', '=', 't.user_id')
+            ->leftJoin('subjects as sub', 'sub.id', '=', 'ta.subject_id')
+            ->leftJoin('m_classes as c', 'c.id', '=', 'ta.class_id')
+            ->select(
+                'ta.id',
+                's.name as semester_name',
+                's.school_year',
+                'c.class_code',
+                'sub.name as subject_name',
+                'sub.code as subject_code',
+                't.teacher_code',
+                'u.name as user_name',
+            )
+            ->where('ta.del_flg', 0)
+            ->orderBy('ta.id');
+    }
+
+    /**
+     * @param  array<string, mixed>  $params  teacher_id, class_id, subject_id, semester_id, grade_level
+     */
+    public function whereConditions(Builder $query, array $params = []): Builder
+    {
+        $columns = [
+            'teacher_id' => 'ta.teacher_id',
+            'class_id' => 'ta.class_id',
+            'subject_id' => 'ta.subject_id',
+            'semester_id' => 'ta.semester_id',
+            'grade_level' => 'c.grade_level',
+        ];
+
+        foreach ($columns as $field => $column) {
+            if (isset($params[$field]) && is_scalar($params[$field]) && $params[$field] !== '') {
+                $query->where($column, (int) $params[$field]);
+            }
+        }
+
+        return $query;
+    }
+
+    public function sortConditions(Builder $query, ?string $column = null, ?string $direction = null): Builder
+    {
+        if (empty($column) || ! in_array($direction, ['asc', 'desc'], true)) {
+            return $query;
+        }
+
+        $wrappedColumn = $query->getGrammar()->wrap($column);
+
+        // NULL luôn nằm cuối, thêm ta.id để thứ tự ổn định giữa các trang
+        return $query->reorder()
+            ->orderByRaw($wrappedColumn.' IS NULL')
+            ->orderBy($column, $direction)
+            ->orderBy('ta.id');
+    }
 }

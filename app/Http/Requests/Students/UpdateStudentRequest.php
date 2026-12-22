@@ -33,7 +33,7 @@ class UpdateStudentRequest extends FormRequest
             'parent_name' => ['nullable', 'string', 'max:255'],
             'parent_phone' => ['nullable', 'digits_between:1,11'],
             'parent_email' => ['nullable', 'string', 'email', 'max:255'],
-            'class_id' => ['required', 'integer', Rule::exists(MClass::class, 'id')],
+            'class_id' => ['required', 'integer', Rule::exists(MClass::class, 'id')->where('del_flg', 0)],
         ];
     }
 

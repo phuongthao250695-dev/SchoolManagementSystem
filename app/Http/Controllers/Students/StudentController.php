@@ -46,6 +46,13 @@ class StudentController extends Controller
     {
         $searchHistory = new SearchHistory;
         $params = $searchHistory->getSearchConditions($request->route()->getName());
+        $selectedClass = (new MClass)->getClassOption((int) ($params['class_id'] ?? 0));
+
+        // Class đã lưu trong điều kiện search bị xóa -> bỏ lọc, khớp với select đang để trống
+        if ($selectedClass === null) {
+            unset($params['class_id']);
+        }
+
         $students = $this->paginateStudents($params, $request);
 
         // ?page vượt quá trang cuối -> về trang cuối
@@ -57,7 +64,7 @@ class StudentController extends Controller
             'search' => $params,
             'students' => $students,
             // Text của class đang chọn để hiển thị lại trên select2
-            'selectedClass' => (new MClass)->getClassOption((int) ($params['class_id'] ?? 0)),
+            'selectedClass' => $selectedClass,
         ]);
     }
 
@@ -159,12 +166,15 @@ class StudentController extends Controller
         }
 
         $mClass = new MClass;
+        // Class hiện tại lấy cả class đã xóa để hiển thị tên trong popup đổi class
+        $currentClass = $mClass->getClassOption((int) $student['class_id'], true);
 
         return view('students.edit', $student + [
             'listQuery' => $listQuery,
             'canRestore' => $student['del_flg'] && $this->student->canRestore($student['del_at']),
-            'currentClass' => $mClass->getClassOption((int) $student['class_id']),
-            'selectedClass' => $mClass->getClassOption((int) old('class_id', $student['class_id'])),
+            'currentClass' => $currentClass,
+            // Student đã xóa chỉ xem: vẫn hiện class cũ. Còn lại select chỉ nhận class chưa xóa
+            'selectedClass' => $student['del_flg'] ? $currentClass : $mClass->getClassOption((int) old('class_id', $student['class_id'])),
         ]);
     }
 

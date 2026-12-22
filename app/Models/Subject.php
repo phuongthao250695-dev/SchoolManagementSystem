@@ -89,6 +89,40 @@ class Subject extends Model
     }
 
     /**
+     * Option subject cho select2: subject chưa bị xóa, search theo name hoặc code.
+     */
+    public function paginateSubjectOptions(?string $keyword, int $perPage): LengthAwarePaginator
+    {
+        $query = DB::table('subjects')
+            ->select('id', 'name')
+            ->where('del_flg', 0);
+
+        if ($keyword !== null && $keyword !== '') {
+            $query->where(function (Builder $query) use ($keyword) {
+                $query->where('name', 'like', '%'.$keyword.'%')
+                    ->orWhere('code', 'like', '%'.$keyword.'%');
+            });
+        }
+
+        return $query->orderBy('name')
+            ->orderBy('id')
+            ->paginate($perPage)
+            ->through(fn ($item) => ['id' => $item->id, 'text' => $item->name]);
+    }
+
+    /**
+     * Option của 1 subject chưa bị xóa, null nếu không tìm thấy.
+     *
+     * @return array{id: int, text: string}|null
+     */
+    public function getSubjectOption(int $id): ?array
+    {
+        $subject = DB::table('subjects')->select('id', 'name')->where('id', $id)->where('del_flg', 0)->first();
+
+        return $subject ? ['id' => $subject->id, 'text' => $subject->name] : null;
+    }
+
+    /**
      * Danh sách subject chưa bị xóa.
      *
      * @param  array<string, mixed>  $params

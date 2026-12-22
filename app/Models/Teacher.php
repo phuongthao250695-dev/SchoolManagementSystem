@@ -126,6 +126,18 @@ class Teacher extends Model
     }
 
     /**
+     * Option của 1 teacher có user đang active, null nếu không tìm thấy.
+     *
+     * @return array{id: int, text: string}|null
+     */
+    public function getTeacherOption(int $id): ?array
+    {
+        $teacher = $this->activeTeachersQuery()->select('t.id', 't.full_name')->where('t.id', $id)->first();
+
+        return $teacher ? ['id' => $teacher->id, 'text' => $teacher->full_name] : null;
+    }
+
+    /**
      * Danh sách teacher để chọn giáo viên chủ nhiệm (màn hình classes/create).
      * LEFT JOIN m_classes: class_id khác NULL nghĩa là teacher đã được phân công chủ nhiệm.
      * Không sort theo cột (thứ tự cố định theo teachers.id).

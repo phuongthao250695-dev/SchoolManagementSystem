@@ -1,6 +1,7 @@
 <?php
 
 return [
+	'class_school_year_active' => 'This class cannot be deleted because its school year has not ended yet.',
 	'email_registered' => 'This email address is already registered.',
 	'error_processing' => 'An error occurred while processing your request. Please try again.',
 	'homeroom_teacher_assigned' => 'This teacher has already been assigned as a homeroom teacher.',

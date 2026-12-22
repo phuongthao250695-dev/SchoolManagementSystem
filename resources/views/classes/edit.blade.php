@@ -66,11 +66,21 @@
                                     School Year <span class="text-danger">*</span>
                                 </label>
                                 <input type="text" id="school_year" name="school_year" value="{{ old('school_year', $school_year ?? '') }}" maxlength="20"
-                                       class="form-control @error('school_year') is-invalid @enderror" placeholder="e.g. 2026-2027">
+                                       class="form-control @error('school_year') is-invalid @enderror" placeholder="e.g. 2026">
                                 @error('school_year')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
                             </div>
+                            @if ($del_flg)
+                                <div class="col-12 col-md-6">
+                                    <label for="del_at" class="form-label small fw-semibold text-body-secondary">Deleted At</label>
+                                    <input type="text" id="del_at" value="{{ formatDate($del_at) }}" class="form-control" disabled>
+                                </div>
+                                <div class="col-12 col-md-6">
+                                    <label for="del_by" class="form-label small fw-semibold text-body-secondary">Deleted By</label>
+                                    <input type="text" id="del_by" value="{{ $del_by_name ?? '—' }}" class="form-control" disabled>
+                                </div>
+                            @endif
                         </div>
                     </div>
                 </section>
@@ -94,10 +104,10 @@
                         <h3 class="panel-title mb-0"><i class="bi bi-person-badge me-2"></i>Homeroom Teacher</h3>
                         <div class="d-flex gap-2">
                             {{-- Change: mở popup chọn giáo viên (load danh sách bằng AJAX, không reload trang) --}}
-                            <button id="btnChangeTeacher" type="button" class="btn btn-sm btn-outline-primary">
+                            <button id="btnChangeTeacher" type="button" class="btn btn-sm btn-outline-primary" @disabled($del_flg)>
                                 <i class="bi bi-arrow-repeat me-1"></i>Change
                             </button>
-                            <button id="btnRemoveTeacher" type="button" class="btn btn-sm btn-outline-danger {{ $hasTeacher ? '' : 'd-none' }}">
+                            <button id="btnRemoveTeacher" type="button" class="btn btn-sm btn-outline-danger {{ $hasTeacher ? '' : 'd-none' }}" @disabled($del_flg)>
                                 <i class="bi bi-person-x me-1"></i>Remove
                             </button>
                         </div>
@@ -139,13 +149,28 @@
         </div>
 
         <div class="d-flex flex-wrap justify-content-end gap-2 mt-4">
+            {{-- Gửi form #classDeleteForm bằng AJAX sau khi xác nhận (classes/partials/delete-script) --}}
+            <button type="button" class="btn btn-outline-danger me-auto js-delete-class" form="classDeleteForm"
+                    @disabled($del_flg)
+                    data-class-name="{{ $class_name }}">
+                <i class="bi bi-trash3 me-1"></i>Delete
+            </button>
             <a href="{{ route('classes', $listQuery) }}" class="btn btn-outline-secondary">
                 <i class="bi bi-x-lg me-1"></i>Cancel
             </a>
-            <button id="btnSaveClass" type="submit" class="btn btn-primary">
+            <button id="btnSaveClass" type="submit" class="btn btn-primary" @disabled($del_flg)>
                 <i class="bi bi-floppy me-1"></i>Save
             </button>
         </div>
+    </form>
+
+    {{-- Form xóa tách riêng vì không được lồng form trong form edit --}}
+    <form id="classDeleteForm" method="POST" action="{{ route('classes/delete') }}">
+        @csrf
+        <input type="hidden" name="id" value="{{ $id }}">
+        @foreach ($listQuery as $queryName => $queryValue)
+            <input type="hidden" name="{{ $queryName }}" value="{{ $queryValue }}">
+        @endforeach
     </form>
 
     {{-- Nút Detail ở danh sách học sinh submit form này (name="id" lấy từ nút được bấm) --}}
@@ -186,6 +211,9 @@
             </div>
         </div>
     </div>
+
+    @include('components.common.confirm-popup')
+    @include('classes.partials.delete-script')
 @endsection
 
 {{-- Danh sách teacher được chèn bằng AJAX nên component pagination không tự nạp CSS/JS, phải nạp tại đây --}}

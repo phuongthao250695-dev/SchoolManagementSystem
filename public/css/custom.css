@@ -300,6 +300,12 @@
     opacity: 1;
 }
 
+/* Dòng đã xóa (del_flg = 1): tô nền đậm */
+.dashboard-table tbody tr.row-deleted {
+    --bs-table-bg: #b8bfce;
+    --bs-table-hover-bg: #aab2c4;
+}
+
 /* Danh sách học sinh ở classes/edit: cuộn dọc khi quá nhiều dòng, giữ tiêu đề cột */
 .class-student-list {
     max-height: 24rem;

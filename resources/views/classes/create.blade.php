@@ -58,7 +58,7 @@
                                     School Year <span class="text-danger">*</span>
                                 </label>
                                 <input type="text" id="school_year" name="school_year" value="{{ old('school_year') }}" maxlength="20"
-                                       class="form-control @error('school_year') is-invalid @enderror" placeholder="e.g. 2026-2027">
+                                       class="form-control @error('school_year') is-invalid @enderror" placeholder="e.g. 2026">
                                 @error('school_year')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror

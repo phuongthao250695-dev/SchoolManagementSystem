@@ -45,6 +45,12 @@
                 <span class="sidebar-link-text">Quản lý Semester</span>
             </a>
         </li>
+        <li class="nav-item">
+            <a href="{{ route('teaching-assignments') }}" class="nav-link sidebar-link {{ request()->routeIs('teaching-assignments', 'teaching-assignments/create', 'teaching-assignments/edit') ? 'active' : '' }}" title="Quản lý Teaching Assignment">
+                <i class="bi bi-journal-check"></i>
+                <span class="sidebar-link-text">Quản lý Teaching Assignment</span>
+            </a>
+        </li>
     </ul>
 
     @auth

@@ -7,6 +7,7 @@ use App\Http\Controllers\Classes\MClassController;
 use App\Http\Controllers\Students\StudentController;
 use App\Http\Controllers\Subjects\SubjectController;
 use App\Http\Controllers\Semesters\SemesterController;
+use App\Http\Controllers\TeachingAssignments\TeachingAssignmentController;
 use Illuminate\Support\Facades\Route;
 
 use Illuminate\Support\Facades\Mail;
@@ -58,6 +59,7 @@ Route::middleware('auth')->group(function () {
             Route::post('classes/store', [MClassController::class, 'store'])->name('classes/store');
             Route::match(['get', 'post'], 'classes/edit', [MClassController::class, 'edit'])->name('classes/edit');
             Route::post('classes/update', [MClassController::class, 'update'])->name('classes/update');
+            Route::post('classes/delete', [MClassController::class, 'delete'])->name('classes/delete');
             Route::post('classes/teacher-options', [MClassController::class, 'teacherOptions'])->name('classes/teacher-options');
             Route::post('classes/teacher-list', [MClassController::class, 'teacherList'])->name('classes/teacher-list');
             Route::any('students', [StudentController::class, 'index'])->name('students');
@@ -83,6 +85,12 @@ Route::middleware('auth')->group(function () {
             Route::match(['get', 'post'], 'semesters/edit', [SemesterController::class, 'edit'])->name('semesters/edit');
             Route::post('semesters/update', [SemesterController::class, 'update'])->name('semesters/update');
             Route::post('semesters/inactive', [SemesterController::class, 'inactive'])->name('semesters/inactive');
+            Route::any('teaching-assignments', [TeachingAssignmentController::class, 'index'])->name('teaching-assignments');
+            Route::post('teaching-assignments/search', [TeachingAssignmentController::class, 'search'])->name('teaching-assignments/search');
+            Route::post('teaching-assignments/teacher-options', [TeachingAssignmentController::class, 'teacherOptions'])->name('teaching-assignments/teacher-options');
+            Route::post('teaching-assignments/class-options', [TeachingAssignmentController::class, 'classOptions'])->name('teaching-assignments/class-options');
+            Route::post('teaching-assignments/subject-options', [TeachingAssignmentController::class, 'subjectOptions'])->name('teaching-assignments/subject-options');
+            Route::post('teaching-assignments/semester-options', [TeachingAssignmentController::class, 'semesterOptions'])->name('teaching-assignments/semester-options');
         });
 });
 

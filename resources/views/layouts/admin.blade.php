@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-datepicker@1.10.0/dist/css/bootstrap-datepicker3.standalone.min.css" crossorigin="anonymous">
 
     <link rel="stylesheet" href="/css/custom.css">
+    <link rel="stylesheet" href="{{ asset('css/message-popup.css') }}">
     {{-- CSS riêng của từng component (vd: pagination) - push bằng @pushOnce nên không bị load lặp --}}
     @stack('styles')
 
@@ -34,6 +35,9 @@
             @yield('content')
         </main>
     </div>
+
+    {{-- Popup thông báo dùng chung cho mọi page: window.MessagePopup.open({ message }) --}}
+    @include('components.common.message-popup')
 
     <script src="https://code.jquery.com/jquery-3.7.1.min.js" crossorigin="anonymous"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap-datepicker@1.10.0/dist/js/bootstrap-datepicker.min.js" crossorigin="anonymous"></script>
@@ -83,6 +87,7 @@
 
         $(function () { window.initDatepicker(); });
     </script>
+    <script src="{{ asset('js/message-popup.js') }}" defer></script>
     @stack('scripts')
 </body>
 </html>

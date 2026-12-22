@@ -228,6 +228,58 @@ class MClassController extends Controller
     }
 
     /**
+     * Xóa class (xóa logic: del_flg = 1), gọi bằng AJAX.
+     * Không được phép xóa (năm học còn hiệu lực, không tìm thấy) vẫn trả 200 + message để hiện popup.
+     * Thành công trả về URL danh sách trang 1, giữ per_page + sort.
+     */
+    public function delete(Request $request): JsonResponse
+    {
+        $request->validate([
+            'id' => 'required|integer',
+        ]);
+
+        try {
+            $class = MClass::find((int) $request->input('id'));
+
+            // Chỉ xóa được class của năm học đã kết thúc
+            if ($class !== null && ! $class->del_flg && $this->mClass->isSchoolYearActive($class->school_year)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => __('custom.class_school_year_active'),
+                ]);
+            }
+
+            $class = $this->mClass->deleteClass((int) $request->input('id'), (int) $request->user()->id);
+
+            if ($class === false) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Class not found or already deleted.',
+                ]);
+            }
+
+            Log::info('Class deleted (del_flg = 1).', [
+                'class_id' => $class->id,
+                'deleted_by' => $request->user()->id,
+            ]);
+
+            $request->session()->flash('status', 'Class deleted successfully.');
+
+            return response()->json([
+                'success' => true,
+                'redirect' => route('classes', $this->listQuery($request)),
+            ]);
+        } catch (Throwable $e) {
+            report($e);
+
+            return response()->json([
+                'success' => false,
+                'message' => __('custom.error_processing'),
+            ], 500);
+        }
+    }
+
+    /**
      * Option teacher cho select2 (AJAX): search theo full_name hoặc teacher_code.
      */
     public function teacherOptions(Request $request): JsonResponse

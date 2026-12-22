@@ -6,10 +6,14 @@ use App\Enums\MClassGradeLevel;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Query\Builder;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 class MClass extends Model
 {
+    // Năm học bắt đầu từ tháng 8 và kéo dài đến hết tháng 8 năm sau
+    private const SCHOOL_YEAR_END_MONTH = 8;
+
     protected $fillable = [
         'class_code',
         'class_name',
@@ -63,7 +67,12 @@ class MClass extends Model
                 't.phone',
                 't.address',
                 'u.email',
+                'c.del_flg',
+                'c.del_at',
+                'c.del_by',
+                'd.name as del_by_name',
             )
+            ->leftJoin('users as d', 'd.id', '=', 'c.del_by')
             ->where('c.id', $id)
             ->first();
 
@@ -79,7 +88,7 @@ class MClass extends Model
         $class = MClass::find($id);
         $gradeLevel = MClassGradeLevel::tryFrom((int) ($params['grade_level'] ?? 0));
 
-        if (! $class || $gradeLevel === null) {
+        if (! $class || $class->del_flg || $gradeLevel === null) {
             return false;
         }
 
@@ -90,6 +99,43 @@ class MClass extends Model
             'homeroom_teacher_id' => $params['homeroom_teacher_id'] ?? null,
             'school_year' => $params['school_year'],
         ]);
+
+        return $class;
+    }
+
+    /**
+     * school_year chưa kết thúc (năm học hiện tại hoặc tương lai).
+     * Năm bắt đầu lấy 4 số đầu ("2026", "2026-2027"): còn hiệu lực đến hết 31/08/2027.
+     * Không đọc được năm thì coi như còn hiệu lực để không xóa nhầm.
+     */
+    public function isSchoolYearActive(?string $schoolYear): bool
+    {
+        if (preg_match('/^\s*(\d{4})/', (string) $schoolYear, $matches) !== 1) {
+            return true;
+        }
+
+        $end = Carbon::create((int) $matches[1] + 1, self::SCHOOL_YEAR_END_MONTH, 1)->endOfMonth();
+
+        return now()->lte($end);
+    }
+
+    /**
+     * Xóa mềm class. Trả về false nếu không tìm thấy hoặc đã bị xóa (giữ nguyên người + ngày xóa đầu tiên).
+     */
+    public function deleteClass(int $id, int $deletedBy): MClass|false
+    {
+        $class = MClass::find($id);
+
+        if ($class === null || $class->del_flg) {
+            return false;
+        }
+
+        // Các cột del_* không nằm trong Fillable, chỉ được ghi qua chức năng xóa
+        $class->forceFill([
+            'del_flg' => 1,
+            'del_at' => now()->toDateString(),
+            'del_by' => $deletedBy,
+        ])->save();
 
         return $class;
     }
@@ -113,6 +159,7 @@ class MClass extends Model
                 'c.grade_level',
                 'c.homeroom_teacher_id',
                 'c.school_year',
+                'c.del_flg',
                 't.id as teacher_id',
                 't.user_id',
                 't.teacher_code',
@@ -166,21 +213,24 @@ class MClass extends Model
     }
 
     /**
-     * Option class cho select2: school_year là năm hiện tại và 2 năm trước,
+     * Option class cho select2: class chưa bị xóa, school_year là năm hiện tại và 2 năm trước,
      * search theo class_name hoặc class_code.
      */
-    public function paginateClassOptions(?string $keyword, int $perPage): LengthAwarePaginator
+    public function paginateClassOptions(?string $keyword, int $perPage, bool $limitSchoolYear = true): LengthAwarePaginator
     {
         $currentYear = now()->year;
 
         $query = DB::table('m_classes')
             ->select('id', 'class_name', 'class_code')
-            // So theo đầu chuỗi: đúng với cả dạng "2026" và "2026-2027"
-            ->where(function (Builder $query) use ($currentYear) {
+            ->where('del_flg', 0);
+
+        if ($limitSchoolYear) {
+            $query->where(function (Builder $query) use ($currentYear) {
                 foreach (range($currentYear - 2, $currentYear) as $year) {
                     $query->orWhere('school_year', 'like', $year.'%');
                 }
             });
+        }
 
         if ($keyword !== null && $keyword !== '') {
             $query->where(function (Builder $query) use ($keyword) {
@@ -201,9 +251,15 @@ class MClass extends Model
      *
      * @return array{id: int, text: string}|null
      */
-    public function getClassOption(int $id): ?array
+    public function getClassOption(int $id, bool $withDeleted = false): ?array
     {
-        $class = DB::table('m_classes')->select('id', 'class_name', 'class_code')->where('id', $id)->first();
+        $query = DB::table('m_classes')->select('id', 'class_name', 'class_code')->where('id', $id);
+
+        if (! $withDeleted) {
+            $query->where('del_flg', 0);
+        }
+
+        $class = $query->first();
 
         return $class ? $this->toClassOption($class) : null;
     }

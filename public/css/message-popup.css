@@ -1,0 +1,109 @@
+/* =========================================================
+   Popup message dùng chung - components/common/message-popup
+   Dùng lại biến theme trong custom.css (:root)
+   ========================================================= */
+
+/* ---------------------------------------------------------
+   Khung popup + nền mờ
+   --------------------------------------------------------- */
+.message-popup {
+    position: fixed;
+    inset: 0;
+    z-index: 1080;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+}
+
+/* Ẩn bằng d-none (giống .list-loading-overlay.d-none trong custom.css) */
+.message-popup.d-none {
+    display: none !important;
+}
+
+.message-popup-backdrop {
+    position: absolute;
+    inset: 0;
+    background-color: rgba(20, 33, 61, 0.45);
+}
+
+/* Khóa scroll trang khi popup đang mở */
+body.message-popup-open {
+    overflow: hidden;
+}
+
+/* ---------------------------------------------------------
+   Hộp thoại
+   --------------------------------------------------------- */
+.message-popup-dialog {
+    position: relative;
+    width: 100%;
+    max-width: 26rem;
+    background-color: #ffffff;
+    border-radius: var(--admin-radius);
+    box-shadow: 0 8px 20px rgba(20, 33, 61, 0.12);
+    animation: message-popup-in 0.15s ease-out;
+}
+
+.message-popup-body {
+    padding: 1.75rem 1.5rem 1.25rem;
+    text-align: center;
+}
+
+.message-popup-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    margin-bottom: 1rem;
+    font-size: 1.6rem;
+    color: var(--sidebar-active-bg);
+    border-radius: 50%;
+    background-color: rgba(61, 90, 241, 0.12);
+}
+
+.message-popup-title {
+    margin-bottom: 0.5rem;
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: var(--sidebar-bg);
+}
+
+.message-popup-message {
+    font-size: 0.925rem;
+    color: #6b7280;
+    word-break: break-word;
+}
+
+.message-popup-footer {
+    display: flex;
+    justify-content: center;
+    padding: 1rem 1.5rem;
+    border-top: 1px solid #eef0f5;
+}
+
+.message-popup-footer .btn {
+    min-width: 6rem;
+}
+
+@keyframes message-popup-in {
+    from {
+        opacity: 0;
+        transform: translateY(-0.75rem);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ---------------------------------------------------------
+   Responsive
+   --------------------------------------------------------- */
+@media (max-width: 575.98px) {
+    .message-popup-footer .btn {
+        flex: 1;
+    }
+}

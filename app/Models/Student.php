@@ -34,7 +34,7 @@ class Student extends Model
     public function insert(array $params = []): Student|false
     {
         // lockForUpdate() có tác dụng bảo vệ dữ liệu trong phạm vi transaction. Trong trường hợp có 1 user khác đang tạo mới student, phải chờ user đó hoàn thành transaction mới thực hiện tác vụ này
-        $class = MClass::query()->lockForUpdate()->find((int) ($params['class_id'] ?? 0));
+        $class = MClass::query()->where('del_flg', 0)->lockForUpdate()->find((int) ($params['class_id'] ?? 0));
 
         if ($class === null) {
             return false;
@@ -94,7 +94,7 @@ class Student extends Model
     public function updateStudent(int $id, array $params = []): Student|false
     {
         $student = Student::find($id);
-        $class = MClass::query()->lockForUpdate()->find((int) ($params['class_id'] ?? 0));
+        $class = MClass::query()->where('del_flg', 0)->lockForUpdate()->find((int) ($params['class_id'] ?? 0));
 
         if ($student === null || $student->del_flg || $class === null) {
             return false;

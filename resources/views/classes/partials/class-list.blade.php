@@ -9,11 +9,12 @@
                 @include('components.common.sortable-th', ['paginator' => $classes, 'field' => 'teacher_code', 'label' => 'Teacher Code'])
                 @include('components.common.sortable-th', ['paginator' => $classes, 'field' => 'full_name', 'label' => 'Teacher Name'])
                 <th scope="col" class="text-center">Edit</th>
+                <th scope="col" class="text-center">Delete</th>
             </tr>
         </thead>
         <tbody>
             @forelse ($classes as $class)
-                <tr>
+                <tr @class(['row-deleted' => $class['del_flg']])>
                     <td class="fw-semibold">{{ $class['class_code'] }}</td>
                     <td>{{ $class['class_name'] }}</td>
                     <td>{{ $class['grade_level'] }}</td>
@@ -36,10 +37,28 @@
                             </button>
                         </form>
                     </td>
+                    <td class="text-center">
+                        {{-- Xóa: confirm rồi gửi AJAX (classes/partials/delete-script) --}}
+                        <form action="{{ route('classes/delete') }}" method="POST" class="d-inline">
+                            @csrf
+                            <input type="hidden" name="id" value="{{ $class['id'] }}">
+                            <input type="hidden" name="{{ config('pagination.per_page_param') }}" value="{{ $classes->perPage() }}">
+                            <input type="hidden" name="sort" value="{{ request('sort') }}">
+                            <input type="hidden" name="direction" value="{{ request('direction') }}">
+                            <button type="button"
+                                    class="btn btn-sm btn-outline-danger js-delete-class"
+                                    title="Delete"
+                                    aria-label="Delete {{ $class['class_name'] }}"
+                                    @disabled($class['del_flg'])
+                                    data-class-name="{{ $class['class_name'] }}">
+                                <i class="bi bi-trash3"></i>
+                            </button>
+                        </form>
+                    </td>
                 </tr>
             @empty
                 <tr>
-                    <td colspan="7" class="text-center text-body-secondary py-5">
+                    <td colspan="8" class="text-center text-body-secondary py-5">
                         <!-- <i class="bi bi-people fs-1 d-block mb-2"></i> -->
                         No classes found.
                     </td>

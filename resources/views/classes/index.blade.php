@@ -82,6 +82,10 @@
             </div>
         </div>
     </section>
+
+    {{-- Đặt ngoài #classListContent để không bị mất khi nạp lại danh sách bằng AJAX --}}
+    @include('components.common.confirm-popup')
+    @include('classes.partials.delete-script')
 @endsection
 
 @push('scripts')
