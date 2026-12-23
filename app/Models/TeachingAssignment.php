@@ -74,6 +74,23 @@ class TeachingAssignment extends Model
         return $query->paginate($perPage)->through(fn ($item) => (array) $item);
     }
 
+    /**
+     * Danh sách teaching_assignments chưa xóa của user đang đăng nhập (teachers.user_id = $userId).
+     *
+     * @param  array<string, mixed>  $params
+     */
+    public function paginateListTeachingAssignmentsByUser(array $params, int $perPage, int $userId, ?string $sortColumn = null, ?string $sortDirection = null): LengthAwarePaginator
+    {
+        // Chỉ lấy bản ghi của chính user, không cho lọc theo teacher khác
+        unset($params['teacher_id']);
+
+        $query = $this->listTeachingAssignmentsQuery()->where('u.id', $userId);
+        $query = $this->whereConditions($query, $params);
+        $query = $this->sortConditions($query, $sortColumn, $sortDirection);
+
+        return $query->paginate($perPage)->through(fn ($item) => (array) $item);
+    }
+
     protected function listTeachingAssignmentsQuery(): Builder
     {
         return DB::table('teaching_assignments as ta')

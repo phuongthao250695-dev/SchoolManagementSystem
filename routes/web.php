@@ -104,6 +104,19 @@ Route::middleware('auth')->group(function () {
             Route::post('teaching-assignments/semester-options', [TeachingAssignmentController::class, 'semesterOptions'])->name('teaching-assignments/semester-options');
             Route::post('teaching-assignments/inactive-semester-options', [TeachingAssignmentController::class, 'inactiveSemesterOptions'])->name('teaching-assignments/inactive-semester-options');
         });
+
+    /*
+    | User routes - phải đăng nhập VÀ có role user
+    */
+    Route::middleware('role:user')
+        ->group(function () {
+            Route::any('teaching-assignments-user', [TeachingAssignmentController::class, 'indexUser'])->name('teaching-assignments-user');
+            Route::post('teaching-assignments-user/search', [TeachingAssignmentController::class, 'searchUser'])->name('teaching-assignments-user/search');
+            Route::post('teaching-assignments-user/class-options', [TeachingAssignmentController::class, 'classOptions'])->name('teaching-assignments-user/class-options');
+            Route::post('teaching-assignments-user/subject-options', [TeachingAssignmentController::class, 'subjectOptions'])->name('teaching-assignments-user/subject-options');
+            Route::post('teaching-assignments-user/semester-options', [TeachingAssignmentController::class, 'semesterOptions'])->name('teaching-assignments-user/semester-options');
+            Route::post('teaching-assignments-user/inactive-semester-options', [TeachingAssignmentController::class, 'inactiveSemesterOptions'])->name('teaching-assignments-user/inactive-semester-options');
+        });
 });
 
 

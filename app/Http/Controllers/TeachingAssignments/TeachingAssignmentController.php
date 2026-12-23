@@ -37,6 +37,14 @@ class TeachingAssignmentController extends Controller
         'user_name' => 'u.name',
     ];
 
+    // Cột sort của màn hình dành cho role user
+    private const USER_SORTABLE_COLUMNS = [
+        'school_year' => 's.school_year',
+        'class_code' => 'c.class_code',
+        'subject_name' => 'sub.name',
+        'subject_code' => 'sub.code',
+    ];
+
     // Số option mỗi lần load của select2
     private const OPTIONS_PER_PAGE = 20;
 
@@ -107,6 +115,78 @@ class TeachingAssignmentController extends Controller
                 'message' => $teachingAssignments->total() === 0 ? 'No teaching assignments found.' : null,
                 'url' => $teachingAssignments->url(1),
                 'html' => view('teaching-assignments.partials.teaching-assignment-list', [
+                    'teachingAssignments' => $teachingAssignments,
+                ])->render(),
+            ]);
+        } catch (Throwable $e) {
+            report($e);
+
+            return response()->json([
+                'success' => false,
+                'message' => __('custom.error_processing'),
+            ], 500);
+        }
+    }
+
+    /**
+     * List Teaching Assignments của user đang đăng nhập (role user)
+     */
+    public function indexUser(Request $request): View|RedirectResponse
+    {
+        $searchHistory = new SearchHistory;
+        $params = $searchHistory->getSearchConditions($request->route()->getName());
+        $defaultSemester = (new Semester)->getCurrentSemesterOption();
+
+        if (! array_key_exists('active_semester_id', $params) && $defaultSemester !== null) {
+            $params['active_semester_id'] = (string) $defaultSemester['id'];
+        }
+
+        // Option không còn hợp lệ (đã xóa, sai status) -> bỏ lọc, khớp với select để trống
+        $selected = [
+            'class_id' => $this->optionOf($params, 'class_id', fn (int $id) => (new MClass)->getClassOption($id)),
+            'subject_id' => $this->optionOf($params, 'subject_id', fn (int $id) => (new Subject)->getSubjectOption($id)),
+            'active_semester_id' => $this->optionOf($params, 'active_semester_id', fn (int $id) => (new Semester)->getSemesterOption($id)),
+            'inactive_semester_id' => $this->optionOf($params, 'inactive_semester_id', fn (int $id) => (new Semester)->getSemesterOption($id, SemesterStatus::Inactive)),
+        ];
+
+        foreach ($selected as $field => $option) {
+            if ($option === null) {
+                unset($params[$field]);
+            }
+        }
+
+        $teachingAssignments = $this->paginateUserTeachingAssignments($params, $request);
+
+        if ($redirect = $this->redirectIfPageOutOfRange($teachingAssignments)) {
+            return $redirect;
+        }
+
+        return view('teaching-assignments.user-index', [
+            'search' => $params,
+            'teachingAssignments' => $teachingAssignments,
+            'selected' => $selected,
+            'defaultSemester' => $defaultSemester,
+        ]);
+    }
+
+    /**
+     * Search teaching assignment của user đang đăng nhập (AJAX)
+     */
+    public function searchUser(Request $request): JsonResponse
+    {
+        $params = $request->post();
+
+        try {
+            $searchHistory = new SearchHistory;
+            $searchHistory->saveSearchConditions('teaching-assignments-user', $params);
+            $teachingAssignments = $this->paginateUserTeachingAssignments($params, $request);
+
+            return response()->json([
+                'success' => true,
+                'total' => $teachingAssignments->total(),
+                'message' => $teachingAssignments->total() === 0 ? 'No teaching assignments found.' : null,
+                'url' => $teachingAssignments->url(1),
+                'html' => view('teaching-assignments.partials.teaching-assignment-user-list', [
                     'teachingAssignments' => $teachingAssignments,
                 ])->render(),
             ]);
@@ -436,6 +516,21 @@ class TeachingAssignmentController extends Controller
 
         return $this->teachingAssignment->paginateListTeachingAssignments($params, $perPage, $sort['column'], $sort['direction'])
             ->withPath(route('teaching-assignments'))
+            ->appends($this->paginationQuery($params, $perPage) + $this->sortQuery($sort));
+    }
+
+    /**
+     * Lấy danh sách teaching assignments của user đang đăng nhập có phân trang.
+     *
+     * @param  array<string, mixed>  $params
+     */
+    private function paginateUserTeachingAssignments(array $params, Request $request): LengthAwarePaginator
+    {
+        $perPage = $this->resolvePerPage($request);
+        $sort = $this->resolveSort($request, self::USER_SORTABLE_COLUMNS);
+
+        return $this->teachingAssignment->paginateListTeachingAssignmentsByUser($params, $perPage, (int) $request->user()->id, $sort['column'], $sort['direction'])
+            ->withPath(route('teaching-assignments-user'))
             ->appends($this->paginationQuery($params, $perPage) + $this->sortQuery($sort));
     }
 
