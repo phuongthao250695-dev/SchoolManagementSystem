@@ -251,29 +251,30 @@ class User extends Authenticatable
         return $user;
     }
 
-    /**
-     * Xóa user (xóa logic): chuyển users.status sang inactive.
-     * Trả về false nếu không tìm thấy user hoặc user đã inactive.
-     */
-    public function deleteUser(int $id): User|false
-    {
-        $user = User::where('id', $id)
-            ->where('status', UserStatus::active->value)
-            ->first();
-
-        if (!$user) {
-            return false;
-        }
-
-        // status không nằm trong Fillable -> dùng forceFill, nếu dùng update() giá trị sẽ bị bỏ qua
-        $user->forceFill(['status' => UserStatus::inactive->value])->save();
-
-        // xóa giáo viên chủ nhiệm
-        $class = new MClass();
-        $class->removeHomeroomTeacher($user->id);
-
-        return $user;
-    }
+    // Đã comment: deleteUser() chỉ được UserController::delete() gọi, chức năng này đã bỏ.
+    // /**
+    //  * Xóa user (xóa logic): chuyển users.status sang inactive.
+    //  * Trả về false nếu không tìm thấy user hoặc user đã inactive.
+    //  */
+    // public function deleteUser(int $id): User|false
+    // {
+    //     $user = User::where('id', $id)
+    //         ->where('status', UserStatus::active->value)
+    //         ->first();
+    //
+    //     if (!$user) {
+    //         return false;
+    //     }
+    //
+    //     // status không nằm trong Fillable -> dùng forceFill, nếu dùng update() giá trị sẽ bị bỏ qua
+    //     $user->forceFill(['status' => UserStatus::inactive->value])->save();
+    //
+    //     // xóa giáo viên chủ nhiệm
+    //     $class = new MClass();
+    //     $class->removeHomeroomTeacher($user->id);
+    //
+    //     return $user;
+    // }
 
     public function generatePassword():string
     {
@@ -319,6 +320,7 @@ class User extends Authenticatable
                 't.address',
                 't.employment_date',
                 't.resignation_date',
+                't.status as teacher_status',
                 't.subjects'
             )
             ->first();

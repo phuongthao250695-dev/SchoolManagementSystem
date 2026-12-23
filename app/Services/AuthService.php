@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\UserStatus;
 use App\Models\User;
 use App\Events\UserRegistered;
 use Illuminate\Auth\Events\Lockout;
@@ -82,6 +83,9 @@ class AuthService
         $this->ensureIsNotRateLimited($throttleKey);
 
         // Auth::attempt() tự tìm user theo email và so sánh password đã hash.
+        // Chỉ cho đăng nhập khi users.status = active (user inactive bị từ chối như sai thông tin đăng nhập).
+        $credentials['status'] = UserStatus::active->value;
+
         if (! Auth::attempt($credentials, $remember)) {
             RateLimiter::hit($throttleKey, self::LOCKOUT_SECONDS);
 

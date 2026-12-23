@@ -132,7 +132,21 @@
                                 @enderror
                             </div>
                             <div class="col-12 col-md-6">
-                                <label for="resignation_date" class="form-label small fw-semibold text-body-secondary">Resignation Date</label>
+                                <label for="teacher_status" class="form-label small fw-semibold text-body-secondary">Teacher Status</label>
+                                <select id="teacher_status" name="teacher_status" class="form-select @error('teacher_status') is-invalid @enderror">
+                                    @foreach (\App\Enums\TeacherStatus::cases() as $teacherStatusEnum)
+                                        <option value="{{ $teacherStatusEnum->value }}"
+                                            @selected((string) old('teacher_status', $teacher_status ?? '') === (string) $teacherStatusEnum->value)>
+                                            {{ $teacherStatusEnum->label() }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                                @error('teacher_status')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label for="resignation_date"class="form-label small fw-semibold text-body-secondary">Resignation Date</label>
                                 <input type="text" id="resignation_date" name="resignation_date" value="{{ old('resignation_date', $resignation_date ?? '') }}"
                                        class="form-control js-datepicker @error('resignation_date') is-invalid @enderror">
                                 @error('resignation_date')

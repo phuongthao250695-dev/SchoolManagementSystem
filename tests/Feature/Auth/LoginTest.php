@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Enums\UserStatus;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -26,6 +27,19 @@ class LoginTest extends TestCase
 
         $response->assertRedirect(route('dashboard'));
         $this->assertAuthenticatedAs($user);
+    }
+
+    public function test_inactive_user_cannot_login(): void
+    {
+        $user = User::factory()->create();
+        $user->forceFill(['status' => UserStatus::inactive->value])->save();
+
+        $this->from(route('login'))->post(route('login'), [
+            'email' => $user->email,
+            'password' => 'password',
+        ])->assertSessionHasErrors(['email' => __('auth.failed')]);
+
+        $this->assertGuest();
     }
 
     public function test_user_cannot_login_with_wrong_password(): void

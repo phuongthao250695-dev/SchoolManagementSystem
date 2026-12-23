@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Users;
 
+use App\Enums\TeacherStatus;
 use App\Enums\UserGender;
 use App\Enums\UserRole;
 use App\Enums\UserStatus;
@@ -39,6 +40,7 @@ class UpdateUserRequest extends FormRequest
             ],
             'role' => ['required', Rule::enum(UserRole::class)],
             'status' => ['required', Rule::enum(UserStatus::class)],
+            'teacher_status' => ['sometimes', Rule::enum(TeacherStatus::class)], // sometimes có nghĩa là chỉ thực hiện validate khi field đó được gửi lên trong request.
             'employment_date' => ['required', 'date'],
             'date_of_birth' => ['nullable', 'date'],
             'gender' => ['nullable', Rule::enum(UserGender::class)],

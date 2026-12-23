@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\TeacherStatus;
 use App\Enums\UserStatus;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Model;
@@ -20,6 +21,7 @@ class Teacher extends Model
         'address',
         'employment_date',
         'resignation_date',
+        'status',
         'subjects',
     ];
 
@@ -46,10 +48,19 @@ class Teacher extends Model
             'phone' => $params['phone'],
             'employment_date' => $params['employment_date'],
             'resignation_date' => $params['resignation_date'] ?? null,
+            'status' => TeacherStatus::tryFrom((int) ($params['teacher_status'] ?? 0))?->value ?? TeacherStatus::Working->value,
             'subjects' => $this->encodeSubjects($params['subjects'] ?? []),
         ]);
 
         return $teacher;
+    }
+
+    /**
+     * Lấy teacher theo teachers.id với điều kiện đang công tác (teachers.status = 0), null nếu không có.
+     */
+    public function getWorkingTeacherById(int $id): ?Teacher
+    {
+        return Teacher::where('id', $id)->where('status', TeacherStatus::Working->value)->first();
     }
 
     /**
@@ -76,7 +87,7 @@ class Teacher extends Model
             return false;
         }
 
-        return $teacher->update([
+        $data = [
             'full_name' => $user_name,
             'date_of_birth' => $params['date_of_birth'] ?? null,
             'gender' => $params['gender'] ?? null,
@@ -85,7 +96,20 @@ class Teacher extends Model
             'employment_date' => $params['employment_date'],
             'resignation_date' => $params['resignation_date'] ?? null,
             'subjects' => $this->encodeSubjects($params['subjects'] ?? []),
-        ]);
+        ];
+
+        // Có gửi teacher_status thì cập nhật trạng thái công tác, không gửi thì giữ nguyên
+        if (isset($params['teacher_status'])) {
+            $status = TeacherStatus::tryFrom((int) $params['teacher_status']);
+
+            if (!$status) {
+                return false;
+            }
+
+            $data['status'] = $status->value;
+        }
+
+        return $teacher->update($data);
     }
 
     /**
