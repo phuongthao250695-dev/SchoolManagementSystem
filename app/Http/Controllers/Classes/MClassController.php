@@ -5,11 +5,13 @@ namespace App\Http\Controllers\Classes;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Classes\CreateMClassRequest;
 use App\Http\Requests\Classes\UpdateMClassRequest;
+use App\Models\ClassTeacherAssignment;
 use App\Models\MClass;
 use App\Models\SearchHistory;
 use App\Models\Semester;
 use App\Models\Student;
 use App\Models\Teacher;
+use App\Models\TeacherWorkHistory;
 use App\Models\TeachingAssignment;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\JsonResponse;
@@ -140,6 +142,11 @@ class MClassController extends Controller
                 throw new InvalidArgumentException('Unable to create class.');
             }
 
+            // Có giáo viên chủ nhiệm -> ghi phân công và lịch sử công tác
+            if (! empty($class->homeroom_teacher_id)) {
+                $this->assignHomeroomTeacher($class);
+            }
+
             DB::commit();
 
             Log::info('Class created.', [
@@ -162,6 +169,67 @@ class MClassController extends Controller
 
             return redirect()->route('classes/create', $listQuery)->withInput()->with('error', __('custom.error_processing'));
         }
+    }
+
+    /**
+     * Text position của teacher_work_histories cho giáo viên chủ nhiệm của class.
+     */
+    private function homeroomPosition(MClass $class): string
+    {
+        return __('custom.homeroom_teacher_position', [
+            'class_code' => $class->class_code,
+            'school_year' => $class->school_year,
+        ]);
+    }
+
+    /**
+     * Đổi giáo viên chủ nhiệm: kết thúc phân công và lịch sử công tác của giáo viên cũ (end_date = hôm nay),
+     * rồi nếu có giáo viên mới thì ghi phân công mới như khi tạo class.
+     * $oldPosition là position tính theo class_code/school_year trước khi update.
+     */
+    private function changeHomeroomTeacher(MClass $class, ?int $oldTeacherId, ?string $oldPosition): void
+    {
+        if (! empty($oldTeacherId)) {
+            $today = now()->toDateString();
+
+            (new ClassTeacherAssignment)->endByClassAndTeacher($class->id, $oldTeacherId, $today);
+            (new TeacherWorkHistory)->endByTeacher($oldTeacherId, (string) $oldPosition, $today);
+        }
+
+        if (! empty($class->homeroom_teacher_id)) {
+            $this->assignHomeroomTeacher($class);
+        }
+    }
+
+    /**
+     * Ghi nhận giáo viên chủ nhiệm của class vừa tạo: insert class_teacher_assignments và teacher_work_histories.
+     */
+    private function assignHomeroomTeacher(MClass $class): void
+    {
+        $teacher = (new Teacher)->getWorkingTeacherById((int) $class->homeroom_teacher_id);
+
+        if (! $teacher) {
+            throw new InvalidArgumentException(__('custom.homeroom_teacher_invalid'));
+        }
+
+        $today = now()->toDateString();
+
+        (new ClassTeacherAssignment)->insert([
+            'class_id' => $class->id,
+            'teacher_id' => $teacher->id,
+            'class_code' => $class->class_code,
+            'teacher_code' => $teacher->teacher_code,
+            'teacher_name' => $teacher->full_name,
+            'start_date' => $today,
+        ]);
+
+        (new TeacherWorkHistory)->insert([
+            'teacher_id' => $teacher->id,
+            'teacher_code' => $teacher->teacher_code,
+            'position' => $this->homeroomPosition($class),
+            'description' => null,
+            'start_date' => $today,
+        ]);
     }
 
     /**
@@ -202,10 +270,20 @@ class MClassController extends Controller
         DB::beginTransaction();
 
         try {
+            // Lưu lại giáo viên chủ nhiệm và thông tin class trước khi update để so sánh
+            $oldClass = MClass::find($id);
+            $oldHomeroomTeacherId = $oldClass?->homeroom_teacher_id;
+            $oldPosition = $oldClass ? $this->homeroomPosition($oldClass) : null;
+
             $class = $this->mClass->updateClass($id, $params);
 
             if ($class === false) {
                 throw new InvalidArgumentException('Unable to update class.');
+            }
+
+            // homeroom_teacher_id thay đổi -> kết thúc phân công cũ, ghi phân công mới (nếu có)
+            if ((int) $oldHomeroomTeacherId !== (int) $class->homeroom_teacher_id) {
+                $this->changeHomeroomTeacher($class, $oldHomeroomTeacherId, $oldPosition);
             }
 
             DB::commit();
