@@ -223,6 +223,35 @@ class User extends Authenticatable
     }
 
     /**
+     * Cập nhật profile của chính user đang đăng nhập (name, email, password).
+     * role và status không được đổi ở đây. Password để trống thì giữ nguyên.
+     *
+     * @param  array<string, mixed>  $params  name, email, password
+     */
+    public function updateProfile(int $id, array $params = []): User|false
+    {
+        $user = User::find($id);
+
+        if (!$user) {
+            return false;
+        }
+
+        $data = [
+            'name' => $params['name'],
+            'email' => $params['email'],
+        ];
+
+        // password đã được cast "hashed" nên không gọi Hash::make()
+        if (!empty($params['password'])) {
+            $data['password'] = $params['password'];
+        }
+
+        $user->update($data);
+
+        return $user;
+    }
+
+    /**
      * Xóa user (xóa logic): chuyển users.status sang inactive.
      * Trả về false nếu không tìm thấy user hoặc user đã inactive.
      */

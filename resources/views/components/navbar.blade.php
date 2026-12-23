@@ -16,39 +16,49 @@
             </a>
         </li>
         <li class="nav-item">
-            <a href="{{ route('users') }}" class="nav-link sidebar-link {{ request()->routeIs('users', 'users/create', 'users/edit') ? 'active' : '' }}" title="Quản lý User">
+            <a href="{{ route('profile') }}" class="nav-link sidebar-link {{ request()->routeIs('profile', 'profile/update') ? 'active' : '' }}" title="Profile">
+                <i class="bi bi-person-circle"></i>
+                <span class="sidebar-link-text">Profile</span>
+            </a>
+        </li>
+        @if (auth()->user()->isAdmin())
+        <li class="nav-item">
+            <a href="{{ route('users') }}" class="nav-link sidebar-link {{ request()->routeIs('users', 'users/create', 'users/edit') ? 'active' : '' }}" title="User">
                 <i class="bi bi-people-fill"></i>
-                <span class="sidebar-link-text">Quản lý User</span>
+                <span class="sidebar-link-text">User</span>
             </a>
         </li>
         <li class="nav-item">
-            <a href="{{ route('students') }}" class="nav-link sidebar-link {{ request()->routeIs('students', 'students/create', 'students/edit') ? 'active' : '' }}" title="Quản lý Student">
+            <a href="{{ route('students') }}" class="nav-link sidebar-link {{ request()->routeIs('students', 'students/create', 'students/edit') ? 'active' : '' }}" title="Student">
                 <i class="bi bi-person-badge-fill"></i>
-                <span class="sidebar-link-text">Quản lý Student</span>
+                <span class="sidebar-link-text">Student</span>
             </a>
         </li>
+        @endif
         <li class="nav-item">
-            <a href="{{ route('classes') }}" class="nav-link sidebar-link {{ request()->routeIs('classes', 'classes/create', 'classes/edit') ? 'active' : '' }}" title="Quản lý Class">
+            <a href="{{ route('classes') }}" class="nav-link sidebar-link {{ request()->routeIs('classes', 'classes/create', 'classes/edit') ? 'active' : '' }}" title="Class">
                 <i class="bi bi-easel2-fill"></i>
-                <span class="sidebar-link-text">Quản lý Class</span>
+                <span class="sidebar-link-text">Class</span>
             </a>
         </li>
+        @if (auth()->user()->isAdmin())
         <li class="nav-item">
-            <a href="{{ route('subjects') }}" class="nav-link sidebar-link {{ request()->routeIs('subjects', 'subjects/create', 'subjects/edit') ? 'active' : '' }}" title="Quản lý Subject">
+            <a href="{{ route('subjects') }}" class="nav-link sidebar-link {{ request()->routeIs('subjects', 'subjects/create', 'subjects/edit') ? 'active' : '' }}" title="Subject">
                 <i class="bi bi-book-fill"></i>
-                <span class="sidebar-link-text">Quản lý Subject</span>
+                <span class="sidebar-link-text">Subject</span>
             </a>
         </li>
         <li class="nav-item">
-            <a href="{{ route('semesters') }}" class="nav-link sidebar-link {{ request()->routeIs('semesters', 'semesters/create', 'semesters/edit') ? 'active' : '' }}" title="Quản lý Semester">
+            <a href="{{ route('semesters') }}" class="nav-link sidebar-link {{ request()->routeIs('semesters', 'semesters/create', 'semesters/edit') ? 'active' : '' }}" title="Semester">
                 <i class="bi bi-calendar-range-fill"></i>
-                <span class="sidebar-link-text">Quản lý Semester</span>
+                <span class="sidebar-link-text">Semester</span>
             </a>
         </li>
+        @endif
         <li class="nav-item">
-            <a href="{{ route('teaching-assignments') }}" class="nav-link sidebar-link {{ request()->routeIs('teaching-assignments', 'teaching-assignments/create', 'teaching-assignments/edit') ? 'active' : '' }}" title="Quản lý Teaching Assignment">
+            <a href="{{ route('teaching-assignments') }}" class="nav-link sidebar-link {{ request()->routeIs('teaching-assignments', 'teaching-assignments/create', 'teaching-assignments/edit') ? 'active' : '' }}" title="Teaching Assignment">
                 <i class="bi bi-journal-check"></i>
-                <span class="sidebar-link-text">Quản lý Teaching Assignment</span>
+                <span class="sidebar-link-text">Teaching Assignment</span>
             </a>
         </li>
     </ul>

@@ -6,7 +6,10 @@
                 @include('components.common.sortable-th', ['paginator' => $subjects, 'field' => 'name', 'label' => 'Name'])
                 @include('components.common.sortable-th', ['paginator' => $subjects, 'field' => 'description', 'label' => 'Description'])
                 <th scope="col" class="text-center">Edit</th>
-                <th scope="col" class="text-center">Delete</th>
+                {{-- Tạm ẩn chức năng Delete (route subjects/delete đã gỡ), bỏ @if (false) để hiện lại --}}
+                @if (false)
+                    <th scope="col" class="text-center">Delete</th>
+                @endif
             </tr>
         </thead>
         <tbody>
@@ -28,6 +31,7 @@
                             </button>
                         </form>
                     </td>
+                    @if (false)
                     <td class="text-center">
                         {{-- Xóa: mở popup confirm (components/common/confirm-popup), đồng ý mới submit form --}}
                         <form action="{{ route('subjects/delete') }}" method="POST" class="d-inline">
@@ -47,10 +51,11 @@
                             </button>
                         </form>
                     </td>
+                    @endif
                 </tr>
             @empty
                 <tr>
-                    <td colspan="5" class="text-center text-body-secondary py-5">
+                    <td colspan="4" class="text-center text-body-secondary py-5">
                         No subjects found.
                     </td>
                 </tr>

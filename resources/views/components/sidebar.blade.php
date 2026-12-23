@@ -15,7 +15,7 @@
         </span>
         <div class="lh-sm">
             <div class="header-user-name">{{ auth()->user()->name }}</div>
-            <small class="text-body-secondary">Administrator</small>
+            <small class="text-body-secondary">{{ auth()->user()->role->label() }}</small>
         </div>
     </div>
 </header>

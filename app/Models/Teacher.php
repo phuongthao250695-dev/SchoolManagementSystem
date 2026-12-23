@@ -89,6 +89,29 @@ class Teacher extends Model
     }
 
     /**
+     * Cập nhật teacher từ màn hình profile: chỉ đổi full_name, date_of_birth, gender, phone, address.
+     * Không đụng tới teacher_code, employment_date, resignation_date, subjects.
+     *
+     * @param  array<string, mixed>  $params
+     */
+    public function updateProfileByUserId($user_id = '', $user_name = '', $params = []): bool
+    {
+        $teacher = $this->getByUserId($user_id);
+
+        if (!$teacher) {
+            return false;
+        }
+
+        return $teacher->update([
+            'full_name' => $user_name,
+            'date_of_birth' => $params['date_of_birth'] ?? null,
+            'gender' => $params['gender'] ?? null,
+            'address' => $params['address'] ?? null,
+            'phone' => $params['phone'] ?? null,
+        ]);
+    }
+
+    /**
      * Chuyển danh sách subject id (select2 multiple gửi xuống) thành chuỗi lưu vào teachers.subjects, vd ["1","2"].
      * Không chọn subject nào thì lưu NULL.
      *

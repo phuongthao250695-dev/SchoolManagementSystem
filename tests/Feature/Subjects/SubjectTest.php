@@ -5,6 +5,7 @@ namespace Tests\Feature\Subjects;
 use App\Models\Subject;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
 
 class SubjectTest extends TestCase
@@ -107,41 +108,28 @@ class SubjectTest extends TestCase
 
     // ---- Xóa ----
 
-    public function test_admin_can_soft_delete_subject(): void
+    public function test_delete_button_and_route_are_hidden(): void
     {
+        // Chức năng Delete tạm ẩn: không có nút trên danh sách, không có route
         $this->actingAs($this->admin)
-            ->post(route('subjects/delete'), ['id' => $this->subject->id, 'per_page' => 20])
-            ->assertRedirect(route('subjects', ['per_page' => 20]))
-            ->assertSessionHas('status', 'Subject deleted successfully.');
+            ->get(route('subjects'))
+            ->assertOk()
+            ->assertSee('Mathematics')
+            ->assertDontSee('subjects/delete')
+            ->assertDontSee('data-confirm-title="Delete Subject"', false)
+            ->assertDontSee('bi-trash3');
 
-        $this->assertDatabaseHas('subjects', [
-            'id' => $this->subject->id,
-            'del_flg' => 1,
-            'del_at' => '2026-12-21',
-            'del_by' => $this->admin->id,
-        ]);
-
-        $this->actingAs($this->admin)->get(route('subjects'))->assertDontSee('Mathematics');
-
-        // Subject đã xóa không sửa / xóa lại được
-        $this->actingAs($this->admin)
-            ->post(route('subjects/edit'), ['id' => $this->subject->id])
-            ->assertSessionHas('error', 'Subject not found.');
-
-        $this->actingAs($this->admin)
-            ->post(route('subjects/delete'), ['id' => $this->subject->id])
-            ->assertSessionHas('error', 'Subject not found or already deleted.');
+        $this->assertFalse(Route::has('subjects/delete'));
     }
 
     // ---- Authorization: chỉ admin ----
 
     public function test_guest_and_normal_user_cannot_manage_subjects(): void
     {
-        $this->post(route('subjects/delete'), ['id' => $this->subject->id])->assertRedirect(route('login'));
+        $this->post(route('subjects/store'), ['code' => 'PHY', 'name' => 'Physics'])->assertRedirect(route('login'));
 
         $user = User::factory()->create();
 
-        $this->actingAs($user)->post(route('subjects/delete'), ['id' => $this->subject->id])->assertRedirect();
         $this->actingAs($user)->post(route('subjects/store'), ['code' => 'PHY', 'name' => 'Physics'])->assertRedirect();
 
         $this->assertDatabaseHas('subjects', ['id' => $this->subject->id, 'del_flg' => 0]);

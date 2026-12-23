@@ -3,6 +3,7 @@
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Users\UserController;
+use App\Http\Controllers\Profiles\ProfileController;
 use App\Http\Controllers\Classes\MClassController;
 use App\Http\Controllers\Students\StudentController;
 use App\Http\Controllers\Subjects\SubjectController;
@@ -38,6 +39,10 @@ Route::middleware('auth')->group(function () {
     Route::post('logout', [LoginController::class, 'destroy'])->name('logout');
 
     Route::view('dashboard', 'dashboard')->name('dashboard'); // middleware auth check user chưa đăng nhập mà vào dashboard sẽ chuyển đến login
+
+    // Profile của user đang đăng nhập (cả admin và user)
+    Route::get('profile', [ProfileController::class, 'edit'])->name('profile');
+    Route::post('profile/update', [ProfileController::class, 'update'])->name('profile/update');
 
     /*
     | Admin routes - phải đăng nhập VÀ có role admin (Authorization)
@@ -77,7 +82,6 @@ Route::middleware('auth')->group(function () {
             Route::post('subjects/store', [SubjectController::class, 'store'])->name('subjects/store');
             Route::match(['get', 'post'], 'subjects/edit', [SubjectController::class, 'edit'])->name('subjects/edit');
             Route::post('subjects/update', [SubjectController::class, 'update'])->name('subjects/update');
-            Route::post('subjects/delete', [SubjectController::class, 'delete'])->name('subjects/delete');
             Route::any('semesters', [SemesterController::class, 'index'])->name('semesters');
             Route::post('semesters/search', [SemesterController::class, 'search'])->name('semesters/search');
             Route::get('semesters/create', [SemesterController::class, 'create'])->name('semesters/create');
