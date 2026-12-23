@@ -52,14 +52,26 @@
                         ])
                     </div>
                     <div class="col-12 col-md-6 col-xl-4">
-                        <span class="form-label small fw-semibold text-body-secondary d-block">Semester</span>
+                        <span class="form-label small fw-semibold text-body-secondary d-block">Active Semester</span>
                         @include('components.common.select2', [
                             'id' => 'semesterSelect',
-                            'name' => 'semester_id',
+                            'name' => 'active_semester_id',
                             'url' => route('teaching-assignments/semester-options'),
-                            'value' => $selected['semester_id']['id'] ?? '',
-                            'text' => $selected['semester_id']['text'] ?? '',
-                            'placeholder' => '-- All semesters --',
+                            'value' => $selected['active_semester_id']['id'] ?? '',
+                            'text' => $selected['active_semester_id']['text'] ?? '',
+                            'placeholder' => '-- All active semesters --',
+                            'searchPlaceholder' => 'Enter semester name or school year',
+                        ])
+                    </div>
+                    <div class="col-12 col-md-6 col-xl-4">
+                        <span class="form-label small fw-semibold text-body-secondary d-block">Inactive Semester</span>
+                        @include('components.common.select2', [
+                            'id' => 'inactiveSemesterSelect',
+                            'name' => 'inactive_semester_id',
+                            'url' => route('teaching-assignments/inactive-semester-options'),
+                            'value' => $selected['inactive_semester_id']['id'] ?? '',
+                            'text' => $selected['inactive_semester_id']['text'] ?? '',
+                            'placeholder' => '-- All inactive semesters --',
                             'searchPlaceholder' => 'Enter semester name or school year',
                         ])
                     </div>

@@ -102,6 +102,7 @@ Route::middleware('auth')->group(function () {
             Route::post('teaching-assignments/class-options', [TeachingAssignmentController::class, 'classOptions'])->name('teaching-assignments/class-options');
             Route::post('teaching-assignments/subject-options', [TeachingAssignmentController::class, 'subjectOptions'])->name('teaching-assignments/subject-options');
             Route::post('teaching-assignments/semester-options', [TeachingAssignmentController::class, 'semesterOptions'])->name('teaching-assignments/semester-options');
+            Route::post('teaching-assignments/inactive-semester-options', [TeachingAssignmentController::class, 'inactiveSemesterOptions'])->name('teaching-assignments/inactive-semester-options');
         });
 });
 

@@ -90,11 +90,11 @@ class TeachingAssignmentTest extends TestCase
     public function test_search_by_each_condition(): void
     {
         $conditions = [
-            ['teacher_id' => $this->teacher->id, 'semester_id' => ''],
-            ['class_id' => $this->class10->id, 'semester_id' => ''],
-            ['subject_id' => $this->math->id, 'semester_id' => ''],
-            ['semester_id' => $this->current->id],
-            ['grade_level' => 10, 'semester_id' => ''],
+            ['teacher_id' => $this->teacher->id, 'active_semester_id' => ''],
+            ['class_id' => $this->class10->id, 'active_semester_id' => ''],
+            ['subject_id' => $this->math->id, 'active_semester_id' => ''],
+            ['active_semester_id' => $this->current->id],
+            ['grade_level' => 10, 'active_semester_id' => ''],
         ];
 
         foreach ($conditions as $params) {
@@ -107,7 +107,7 @@ class TeachingAssignmentTest extends TestCase
         }
 
         // Không chọn semester -> thấy cả 2 assignment, và mở lại danh sách không bị ép về semester mặc định
-        $this->actingAs($this->admin)->postJson(route('teaching-assignments/search'), ['semester_id' => ''])->assertJson(['total' => 2]);
+        $this->actingAs($this->admin)->postJson(route('teaching-assignments/search'), ['active_semester_id' => ''])->assertJson(['total' => 2]);
         $this->actingAs($this->admin)->get(route('teaching-assignments'))->assertSee('Mathematics')->assertSee('Physics');
     }
 
@@ -115,13 +115,13 @@ class TeachingAssignmentTest extends TestCase
     {
         $this->assign($this->current, $this->teacher, $this->class11, $this->physics, 1);
 
-        $this->actingAs($this->admin)->postJson(route('teaching-assignments/search'), ['semester_id' => ''])->assertJson(['total' => 2]);
+        $this->actingAs($this->admin)->postJson(route('teaching-assignments/search'), ['active_semester_id' => ''])->assertJson(['total' => 2]);
     }
 
     public function test_sort_by_allowed_column(): void
     {
         $response = $this->actingAs($this->admin)
-            ->post(route('teaching-assignments/search'), ['semester_id' => '', 'sort' => 'subject_name', 'direction' => 'desc'], ['Accept' => 'application/json'])
+            ->post(route('teaching-assignments/search'), ['active_semester_id' => '', 'sort' => 'subject_name', 'direction' => 'desc'], ['Accept' => 'application/json'])
             ->assertOk();
 
         $html = $response->json('html');

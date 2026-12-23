@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\TeachingAssignments;
 
 use App\Enums\MClassGradeLevel;
+use App\Enums\SemesterStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\TeachingAssignments\CreateTeachingAssignmentRequest;
 use App\Http\Requests\TeachingAssignments\UpdateTeachingAssignmentByClassRequest;
@@ -53,8 +54,8 @@ class TeachingAssignmentController extends Controller
         $params = $searchHistory->getSearchConditions($request->route()->getName());
         $defaultSemester = (new Semester)->getCurrentSemesterOption();
 
-        if (! array_key_exists('semester_id', $params) && $defaultSemester !== null) {
-            $params['semester_id'] = (string) $defaultSemester['id'];
+        if (! array_key_exists('active_semester_id', $params) && $defaultSemester !== null) {
+            $params['active_semester_id'] = (string) $defaultSemester['id'];
         }
 
         // Text đang chọn của các select2. Option không còn hợp lệ (đã xóa, inactive) -> bỏ lọc, khớp với select để trống
@@ -62,7 +63,8 @@ class TeachingAssignmentController extends Controller
             'teacher_id' => $this->optionOf($params, 'teacher_id', fn (int $id) => (new Teacher)->getTeacherOption($id)),
             'class_id' => $this->optionOf($params, 'class_id', fn (int $id) => (new MClass)->getClassOption($id)),
             'subject_id' => $this->optionOf($params, 'subject_id', fn (int $id) => (new Subject)->getSubjectOption($id)),
-            'semester_id' => $this->optionOf($params, 'semester_id', fn (int $id) => (new Semester)->getSemesterOption($id)),
+            'active_semester_id' => $this->optionOf($params, 'active_semester_id', fn (int $id) => (new Semester)->getSemesterOption($id)),
+            'inactive_semester_id' => $this->optionOf($params, 'inactive_semester_id', fn (int $id) => (new Semester)->getSemesterOption($id, SemesterStatus::Inactive)),
         ];
 
         foreach ($selected as $field => $option) {
@@ -354,6 +356,14 @@ class TeachingAssignmentController extends Controller
     public function semesterOptions(Request $request): JsonResponse
     {
         return $this->optionsResponse($request, fn (?string $keyword) => (new Semester)->paginateSemesterOptions($keyword, self::OPTIONS_PER_PAGE));
+    }
+
+    /**
+     * Option semester inactive (status = 1) cho select2 ở màn hình search.
+     */
+    public function inactiveSemesterOptions(Request $request): JsonResponse
+    {
+        return $this->optionsResponse($request, fn (?string $keyword) => (new Semester)->paginateSemesterOptions($keyword, self::OPTIONS_PER_PAGE, SemesterStatus::Inactive));
     }
 
     /**

@@ -266,7 +266,7 @@ class TeachingAssignment extends Model
     }
 
     /**
-     * @param  array<string, mixed>  $params  teacher_id, class_id, subject_id, semester_id, grade_level
+     * @param  array<string, mixed>  $params  teacher_id, class_id, subject_id, active_semester_id, inactive_semester_id, grade_level
      */
     public function whereConditions(Builder $query, array $params = []): Builder
     {
@@ -274,7 +274,6 @@ class TeachingAssignment extends Model
             'teacher_id' => 'ta.teacher_id',
             'class_id' => 'ta.class_id',
             'subject_id' => 'ta.subject_id',
-            'semester_id' => 'ta.semester_id',
             'grade_level' => 'c.grade_level',
         ];
 
@@ -282,6 +281,19 @@ class TeachingAssignment extends Model
             if (isset($params[$field]) && is_scalar($params[$field]) && $params[$field] !== '') {
                 $query->where($column, (int) $params[$field]);
             }
+        }
+
+        // Semester: active_semester_id HOẶC inactive_semester_id (chọn cả hai thì lấy cả hai semester)
+        $semesterIds = [];
+
+        foreach (['active_semester_id', 'inactive_semester_id'] as $field) {
+            if (isset($params[$field]) && is_scalar($params[$field]) && $params[$field] !== '') {
+                $semesterIds[] = (int) $params[$field];
+            }
+        }
+
+        if ($semesterIds !== []) {
+            $query->whereIn('ta.semester_id', $semesterIds);
         }
 
         return $query;

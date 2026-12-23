@@ -92,11 +92,11 @@ class Semester extends Model
     /**
      * Option semester cho select2: semester Active (status = 0), search theo name hoặc school_year.
      */
-    public function paginateSemesterOptions(?string $keyword, int $perPage): LengthAwarePaginator
+    public function paginateSemesterOptions(?string $keyword, int $perPage, SemesterStatus $status = SemesterStatus::Active): LengthAwarePaginator
     {
         $query = DB::table('semesters')
             ->select('id', 'name', 'school_year')
-            ->where('status', SemesterStatus::Active->value);
+            ->where('status', $status->value);
 
         if ($keyword !== null && $keyword !== '') {
             $query->where(function (Builder $query) use ($keyword) {
@@ -116,12 +116,12 @@ class Semester extends Model
      *
      * @return array{id: int, text: string}|null
      */
-    public function getSemesterOption(int $id): ?array
+    public function getSemesterOption(int $id, SemesterStatus $status = SemesterStatus::Active): ?array
     {
         $semester = DB::table('semesters')
             ->select('id', 'name', 'school_year')
             ->where('id', $id)
-            ->where('status', SemesterStatus::Active->value)
+            ->where('status', $status->value)
             ->first();
 
         return $semester ? $this->toSemesterOption($semester) : null;
