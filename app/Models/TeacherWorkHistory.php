@@ -33,6 +33,20 @@ class TeacherWorkHistory extends Model
     }
 
     /**
+     * Kết thúc mọi lịch sử công tác chưa có end_date của teacher (khi inactive user):
+     * Trả về số dòng đã cập nhật.
+     */
+    public function endAllByTeacher(int $teacherId, string $description): int
+    {
+        return TeacherWorkHistory::where('teacher_id', $teacherId)
+            ->whereNull('end_date')
+            ->update([
+                'end_date' => now()->toDateString(),
+                'description' => $description,
+            ]);
+    }
+
+    /**
      * Kết thúc lịch sử công tác chưa có end_date của teacher theo position: end_date = $endDate (mặc định hôm nay).
      * Chỉ đụng dòng chưa kết thúc, không ghi đè end_date của các dòng cũ. Trả về số dòng đã cập nhật.
      */

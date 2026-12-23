@@ -38,6 +38,9 @@ class CreateUserRequest extends FormRequest
             'employment_date' => ['required', 'date'],
             'subjects' => ['nullable', 'array'],
             'subjects.*' => ['integer', Rule::exists('subjects', 'id')->where('del_flg', 0)],
+            // position là key của custom.positions
+            'position' => ['required', 'string', Rule::in(array_keys(__('custom.positions')))],
+            'description' => ['nullable', 'string'],
         ];
     }
 

@@ -113,6 +113,23 @@ class Teacher extends Model
     }
 
     /**
+     * Cho teacher nghỉ việc: status = Resigned, resignation_date = hôm nay. Trả về false nếu không tìm thấy.
+     */
+    public function resign(int $teacherId): bool
+    {
+        $teacher = Teacher::find($teacherId);
+
+        if (!$teacher) {
+            return false;
+        }
+
+        return $teacher->update([
+            'status' => TeacherStatus::Resigned->value,
+            'resignation_date' => now()->toDateString(),
+        ]);
+    }
+
+    /**
      * Cập nhật teacher từ màn hình profile: chỉ đổi full_name, date_of_birth, gender, phone, address.
      * Không đụng tới teacher_code, employment_date, resignation_date, subjects.
      *

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\MClassGradeLevel;
+use App\Enums\MClassStatus;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Query\Builder;
@@ -274,6 +275,24 @@ class MClass extends Model
     private function toClassOption(object $class): array
     {
         return ['id' => $class->id, 'text' => $class->class_name.' ('.$class->class_code.')'];
+    }
+
+    /**
+     * Lớp đang hoạt động (status = Active, chưa xóa) mà teacher đang chủ nhiệm, null nếu không có.
+     *
+     * @return array{class_name: string, class_code: string}|null
+     */
+    public function getActiveHomeroomClassByTeacher(int $teacherId): ?array
+    {
+        $class = DB::table('m_classes')
+            ->select('class_name', 'class_code')
+            ->where('homeroom_teacher_id', $teacherId)
+            ->where('status', MClassStatus::Active->value)
+            ->where('del_flg', 0)
+            ->orderBy('id')
+            ->first();
+
+        return $class ? (array) $class : null;
     }
 
     public function removeHomeroomTeacher(int $user_id):bool

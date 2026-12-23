@@ -276,6 +276,23 @@ class User extends Authenticatable
     //     return $user;
     // }
 
+    /**
+     * Inactive user: users.status = inactive. Trả về false nếu không tìm thấy user đang active.
+     */
+    public function inactiveUser(int $id): User|false
+    {
+        $user = User::where('id', $id)->where('status', UserStatus::active->value)->first();
+
+        if (!$user) {
+            return false;
+        }
+
+        // status không nằm trong Fillable -> dùng forceFill, update() sẽ bỏ qua giá trị
+        $user->forceFill(['status' => UserStatus::inactive->value])->save();
+
+        return $user;
+    }
+
     public function generatePassword():string
     {
         return Str::password(

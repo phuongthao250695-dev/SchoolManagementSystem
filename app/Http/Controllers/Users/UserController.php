@@ -5,6 +5,10 @@ namespace App\Http\Controllers\Users;
 use App\Enums\UserRole;
 use App\Models\User;
 use App\Models\Teacher;
+use App\Models\TeacherWorkHistory;
+use App\Models\MClass;
+use App\Models\TeachingAssignment;
+use App\Models\ClassTeacherAssignment;
 use App\Models\Subject;
 use App\Models\SearchHistory;
 use App\Http\Controllers\Controller;
@@ -136,6 +140,15 @@ class UserController extends Controller
                 throw new InvalidArgumentException('Unable to create teacher.');
             }
 
+            // Lịch sử công tác đầu tiên: position lưu là value của custom.positions, start_date = hôm nay
+            (new TeacherWorkHistory())->insert([
+                'teacher_id' => $res->id,
+                'teacher_code' => $res->teacher_code,
+                'position' => __('custom.positions')[$request->input('position')],
+                'description' => $request->input('description'),
+                'start_date' => now()->toDateString(),
+            ]);
+
             DB::commit();
 
             // sent email to new user
@@ -227,6 +240,69 @@ class UserController extends Controller
             report($e);
 
             return redirect()->route('users/edit', ['id' => $id])->withInput()->with('error', __('custom.error_processing'));
+        }
+    }
+
+    /**
+     * Inactive user + teacher. Không cho inactive khi teacher đang chủ nhiệm lớp
+     * hoặc đang được phân công giảng dạy.
+     */
+    public function inactive(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'id' => 'required|integer',
+        ]);
+
+        $id = (int) $request->input('id');
+
+        DB::beginTransaction();
+
+        try {
+            $teacher = (new Teacher())->getByUserId($id);
+
+            if ($teacher) {
+                // Đang chủ nhiệm lớp
+                $class = (new MClass())->getActiveHomeroomClassByTeacher($teacher->id);
+
+                if ($class) {
+                    throw new InvalidArgumentException(__('custom.user_inactive_homeroom', [
+                        'class_name' => $class['class_name'],
+                        'class_code' => $class['class_code'],
+                    ]));
+                }
+
+                // Đang được phân công giảng dạy
+                if ((new TeachingAssignment())->hasActiveAssignmentByTeacher($teacher->id)) {
+                    throw new InvalidArgumentException(__('custom.user_inactive_teaching'));
+                }
+
+                (new ClassTeacherAssignment())->endByTeacher($teacher->id);
+                (new TeacherWorkHistory())->endAllByTeacher($teacher->id, __('custom.user_inactive_work_history_description'));
+
+                if ((new Teacher())->resign($teacher->id) === false) {
+                    throw new InvalidArgumentException('Unable to update teacher.');
+                }
+            }
+
+            if ($this->users->inactiveUser($id) === false) {
+                throw new InvalidArgumentException('Unable to inactive user.');
+            }
+
+            DB::commit();
+
+            return redirect()->route('users')->with('status', __('custom.user_inactive_success'));
+
+        } catch (InvalidArgumentException $e) {
+            DB::rollBack();
+            report($e);
+
+            return redirect()->route('users/edit', ['id' => $id])->with('error', $e->getMessage());
+
+        } catch (Throwable $e) {
+            DB::rollBack();
+            report($e);
+
+            return redirect()->route('users/edit', ['id' => $id])->with('error', __('custom.error_processing'));
         }
     }
 

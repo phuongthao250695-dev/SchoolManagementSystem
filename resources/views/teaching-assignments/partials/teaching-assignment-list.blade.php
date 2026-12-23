@@ -26,10 +26,17 @@
                     <td>{{ $teachingAssignment['teacher_code'] ?? '—' }}</td>
                     <td>{{ $teachingAssignment['user_name'] ?? '—' }}</td>
                     <td class="text-center">
-                        {{-- Chưa xử lý --}}
-                        <button type="button" class="btn btn-sm btn-outline-primary" title="Edit" aria-label="Edit teaching assignment">
-                            <i class="bi bi-pencil-square"></i>
-                        </button>
+                        {{-- Chỉ hiển thị khi semesters.status = 0 và m_classes.status = 0 --}}
+                        @if ((int) ($teachingAssignment['semester_status'] ?? 1) === 0 && (int) ($teachingAssignment['class_status'] ?? 1) === 0)
+                            <form method="POST" action="{{ route('teaching-assignments/edit') }}" class="d-inline">
+                                @csrf
+                                <input type="hidden" name="class_id" value="{{ $teachingAssignment['class_id'] }}">
+                                <input type="hidden" name="semester_id" value="{{ $teachingAssignment['semester_id'] }}">
+                                <button type="submit" class="btn btn-sm btn-outline-primary" title="Edit" aria-label="Edit teaching assignment">
+                                    <i class="bi bi-pencil-square"></i>
+                                </button>
+                            </form>
+                        @endif
                     </td>
                     <td class="text-center">
                         {{-- Chưa xử lý --}}

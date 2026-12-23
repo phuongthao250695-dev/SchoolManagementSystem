@@ -53,7 +53,6 @@ class TeachingAssignmentController extends Controller
         $params = $searchHistory->getSearchConditions($request->route()->getName());
         $defaultSemester = (new Semester)->getCurrentSemesterOption();
 
-        // Chưa từng search (hoặc chưa chọn semester) -> mặc định semester đang diễn ra
         if (! array_key_exists('semester_id', $params) && $defaultSemester !== null) {
             $params['semester_id'] = (string) $defaultSemester['id'];
         }

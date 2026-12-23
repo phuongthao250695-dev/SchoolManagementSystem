@@ -37,6 +37,20 @@ class ClassTeacherAssignment extends Model
     }
 
     /**
+     * Kết thúc mọi phân công chủ nhiệm đang hiệu lực của teacher: end_date = hôm nay, status = Inactive.
+     * Trả về số dòng đã cập nhật.
+     */
+    public function endByTeacher(int $teacherId): int
+    {
+        return ClassTeacherAssignment::where('teacher_id', $teacherId)
+            ->where('status', ClassTeacherAssignmentStatus::Active->value)
+            ->update([
+                'end_date' => now()->toDateString(),
+                'status' => ClassTeacherAssignmentStatus::Inactive->value,
+            ]);
+    }
+
+    /**
      * Kết thúc phân công đang hiệu lực của teacher với class: end_date = $endDate (mặc định hôm nay), status = Inactive.
      * Trả về số dòng đã cập nhật.
      */

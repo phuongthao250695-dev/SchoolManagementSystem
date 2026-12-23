@@ -124,6 +124,28 @@
                                     <div class="invalid-feedback d-block">{{ $message }}</div>
                                 @enderror
                             </div>
+                            <div class="col-12">
+                                <label for="position" class="form-label small fw-semibold text-body-secondary">
+                                    Position <span class="text-danger">*</span>
+                                </label>
+                                <select id="position" name="position" class="form-select @error('position') is-invalid @enderror">
+                                    <option value="">-- Select position --</option>
+                                    @foreach (__('custom.positions') as $key => $label)
+                                        <option value="{{ $key }}" @selected(old('position') === (string) $key)>{{ $label }}</option>
+                                    @endforeach
+                                </select>
+                                @error('position')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+                            <div class="col-12">
+                                <label for="description" class="form-label small fw-semibold text-body-secondary">Description</label>
+                                <textarea id="description" name="description" rows="3"
+                                          class="form-control @error('description') is-invalid @enderror" placeholder="Enter description">{{ old('description') }}</textarea>
+                                @error('description')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
                         </div>
                     </div>
                 </section>

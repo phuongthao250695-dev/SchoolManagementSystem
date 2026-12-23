@@ -45,6 +45,9 @@ class UserSubjectsTest extends TestCase
             'address' => '',
             'phone' => '',
             'subjects' => $subjects,
+            // position bắt buộc (key của custom.positions)
+            'position' => 'teacher',
+            'description' => 'Initial position',
         ];
     }
 

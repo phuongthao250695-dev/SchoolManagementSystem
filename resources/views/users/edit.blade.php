@@ -178,6 +178,13 @@
 
         {{-- ===== Nút chức năng ===== --}}
         <div class="d-flex flex-wrap justify-content-end gap-2 mt-4">
+            {{-- Submit form #userInactiveForm sau khi xác nhận trên popup --}}
+            <button type="button" class="btn btn-outline-danger me-auto js-confirm-popup" form="userInactiveForm"
+                    data-confirm-title="{{ __('custom.user_inactive_confirm_title') }}"
+                    data-confirm-message="{{ __('custom.user_inactive_confirm_message') }}"
+                    data-confirm-text="Inactive">
+                <i class="bi bi-person-x me-1"></i>Inactive User
+            </button>
             <a href="{{ route('users') }}" class="btn btn-outline-secondary">
                 <i class="bi bi-x-lg me-1"></i>Cancel
             </a>
@@ -186,4 +193,12 @@
             </button>
         </div>
     </form>
+
+    {{-- Form inactive tách riêng vì không được lồng form trong form edit --}}
+    <form id="userInactiveForm" method="POST" action="{{ route('users/inactive') }}">
+        @csrf
+        <input type="hidden" name="id" value="{{ $id ?? '' }}">
+    </form>
+
+    @include('components.common.confirm-popup')
 @endsection

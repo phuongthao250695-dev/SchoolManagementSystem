@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Enums\MClassStatus;
+use App\Enums\SemesterStatus;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Query\Builder;
@@ -42,6 +44,23 @@ class TeachingAssignment extends Model
     }
 
     /**
+     * Teacher đang được phân công giảng dạy hay không:
+     * teaching_assignments (status = 0, chưa xóa) join m_classes và semesters đều có status = Active.
+     */
+    public function hasActiveAssignmentByTeacher(int $teacherId): bool
+    {
+        return DB::table('teaching_assignments as ta')
+            ->leftJoin('m_classes as c', 'c.id', '=', 'ta.class_id')
+            ->leftJoin('semesters as s', 's.id', '=', 'ta.semester_id')
+            ->where('ta.teacher_id', $teacherId)
+            ->where('ta.status', 0)
+            ->where('ta.del_flg', 0)
+            ->where('c.status', MClassStatus::Active->value)
+            ->where('s.status', SemesterStatus::Active->value)
+            ->exists();
+    }
+
+    /**
      * Danh sách teaching_assignments chưa bị xóa.
      *
      * @param  array<string, mixed>  $params
@@ -65,9 +84,13 @@ class TeachingAssignment extends Model
             ->leftJoin('m_classes as c', 'c.id', '=', 'ta.class_id')
             ->select(
                 'ta.id',
+                'ta.class_id',
+                'ta.semester_id',
                 's.name as semester_name',
                 's.school_year',
+                's.status as semester_status',
                 'c.class_code',
+                'c.status as class_status',
                 'sub.name as subject_name',
                 'sub.code as subject_code',
                 't.teacher_code',

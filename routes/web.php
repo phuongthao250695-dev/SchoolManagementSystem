@@ -57,6 +57,7 @@ Route::middleware('auth')->group(function () {
             // GET: quay lại màn hình edit khi update bị lỗi validate (redirect luôn là GET)
             Route::match(['get', 'post'], 'users/edit', [UserController::class, 'edit'])->name('users/edit');
             Route::post('users/update', [UserController::class, 'update'])->name('users/update');
+            Route::post('users/inactive', [UserController::class, 'inactive'])->name('users/inactive');
             Route::any('classes', [MClassController::class, 'index'])->name('classes');
             Route::post('classes/search', [MClassController::class, 'search'])->name('classes/search');
             Route::get('classes/create', [MClassController::class, 'create'])->name('classes/create');
