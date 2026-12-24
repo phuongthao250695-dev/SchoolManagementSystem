@@ -149,6 +149,23 @@ class Semester extends Model
     }
 
     /**
+     * Các semester thuộc 1 năm học (mới nhất trước), dùng cho select ở màn hình student_scores.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function getSemestersBySchoolYear(string $schoolYear): array
+    {
+        return DB::table('semesters as s')
+            ->select('s.id', 's.name', 's.school_year', 's.start_date', 's.end_date')
+            ->where('s.school_year', $schoolYear)
+            ->orderByDesc('s.start_date')
+            ->orderBy('s.id')
+            ->get()
+            ->map(fn ($item) => (array) $item)
+            ->all();
+    }
+
+    /**
      * @return array{id: int, text: string}
      */
     private function toSemesterOption(object $semester): array

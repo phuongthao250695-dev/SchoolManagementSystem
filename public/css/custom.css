@@ -696,6 +696,11 @@ body.teacher-popup-open {
     max-width: 32rem;
 }
 
+/* Popup điểm student: rộng hơn để thấy đủ các cột score type, không scroll ngang */
+.score-popup-dialog {
+    max-width: 64rem;
+}
+
 .assignment-popup-body {
     padding: 1rem 1.5rem;
 }

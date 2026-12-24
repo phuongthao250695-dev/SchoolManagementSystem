@@ -8,6 +8,7 @@ use App\Http\Controllers\Classes\MClassController;
 use App\Http\Controllers\Students\StudentController;
 use App\Http\Controllers\Subjects\SubjectController;
 use App\Http\Controllers\Semesters\SemesterController;
+use App\Http\Controllers\StudentScores\StudentScoreController;
 use App\Http\Controllers\TeachingAssignments\TeachingAssignmentController;
 use Illuminate\Support\Facades\Route;
 
@@ -103,6 +104,9 @@ Route::middleware('auth')->group(function () {
             Route::post('teaching-assignments/subject-options', [TeachingAssignmentController::class, 'subjectOptions'])->name('teaching-assignments/subject-options');
             Route::post('teaching-assignments/semester-options', [TeachingAssignmentController::class, 'semesterOptions'])->name('teaching-assignments/semester-options');
             Route::post('teaching-assignments/inactive-semester-options', [TeachingAssignmentController::class, 'inactiveSemesterOptions'])->name('teaching-assignments/inactive-semester-options');
+            // POST từ nút Scores ở /classes, GET khi quay lại màn hình
+            Route::match(['get', 'post'], 'student_scores', [StudentScoreController::class, 'index'])->name('student_scores');
+            Route::post('student_scores/scores', [StudentScoreController::class, 'scores'])->name('student_scores/scores');
         });
 
     /*

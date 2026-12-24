@@ -245,6 +245,24 @@ class Student extends Model
     }
 
     /**
+     * Student chưa bị xóa của 1 class, sắp xếp theo student_code tăng dần (màn hình student_scores): không phân trang.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function getStudentsByClassForScores(int $classId): array
+    {
+        return DB::table('students as s')
+            ->select('s.id', 's.student_code', 's.full_name', 's.gender')
+            ->where('s.class_id', $classId)
+            ->where('s.del_flg', 0)
+            ->orderBy('s.student_code')
+            ->orderBy('s.id')
+            ->get()
+            ->map(fn ($item) => (array) $item)
+            ->all();
+    }
+
+    /**
      * Danh sách student
      *
      * @param  array<string, mixed>  $params

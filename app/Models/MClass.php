@@ -191,6 +191,7 @@ class MClass extends Model
                 'c.homeroom_teacher_id',
                 'c.school_year',
                 'c.del_flg',
+                'c.status',
                 't.id as teacher_id',
                 't.user_id',
                 't.teacher_code',
@@ -244,12 +245,14 @@ class MClass extends Model
     }
 
     /**
-     * Option class cho select2: class chưa bị xóa, school_year là năm hiện tại và 2 năm trước,
+     * Option class cho select2: class chưa bị xóa, school_year là năm học hiện tại và 2 năm học trước (dạng "2026-2027"),
      * search theo class_name hoặc class_code. Truyền $gradeLevel để chỉ lấy class của khối đó.
      */
     public function paginateClassOptions(?string $keyword, int $perPage, bool $limitSchoolYear = true, ?int $gradeLevel = null): LengthAwarePaginator
     {
-        $currentYear = now()->year;
+        // Năm học hiện tại bắt đầu từ tháng sau SCHOOL_YEAR_END_MONTH (vd T1/2027 vẫn thuộc năm học 2026-2027)
+        $now = now();
+        $currentStartYear = $now->month > self::SCHOOL_YEAR_END_MONTH ? $now->year : $now->year - 1;
 
         $query = DB::table('m_classes')
             ->select('id', 'class_name', 'class_code')
@@ -260,11 +263,14 @@ class MClass extends Model
         }
 
         if ($limitSchoolYear) {
-            $query->where(function (Builder $query) use ($currentYear) {
-                foreach (range($currentYear - 2, $currentYear) as $year) {
-                    $query->orWhere('school_year', 'like', $year.'%');
-                }
-            });
+            // school_year lưu dạng "2026-2027"; giữ cả dạng cũ "2026" cho dữ liệu chưa đổi
+            $schoolYears = [];
+            foreach (range($currentStartYear - 2, $currentStartYear) as $year) {
+                $schoolYears[] = $year.'-'.($year + 1);
+                $schoolYears[] = (string) $year;
+            }
+
+            $query->whereIn('school_year', $schoolYears);
         }
 
         if ($keyword !== null && $keyword !== '') {
