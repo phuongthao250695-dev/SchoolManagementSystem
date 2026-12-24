@@ -27,6 +27,35 @@ class BladeDirectiveServiceProvider extends ServiceProvider
 
             return "<?php echo \\App\\Providers\\BladeDirectiveServiceProvider::digitsOnlyAttributes({$expression}); ?>";
         });
+
+        /**
+         * @floatOnly / @floatOnly(2)
+         * Gắn vào <input type="text"> để chỉ cho nhập số thực không âm (chữ số và tối đa 1 dấu chấm).
+         * Tham số (tùy chọn): số chữ số thập phân tối đa, mặc định 2.
+         *
+         * Ví dụ: <input type="text" name="score" @floatOnly(2)>
+         */
+        Blade::directive('floatOnly', function (string $expression) {
+            $expression = $expression === '' ? '2' : $expression;
+
+            return "<?php echo \\App\\Providers\\BladeDirectiveServiceProvider::floatOnlyAttributes({$expression}); ?>";
+        });
+    }
+
+    /**
+     * Sinh các attribute HTML cho directive @floatOnly.
+     */
+    public static function floatOnlyAttributes(int $decimals = 2): string
+    {
+        $decimals = max(0, $decimals);
+
+        $attributes = [
+            'inputmode="decimal"',  // bàn phím số trên mobile
+            // Bỏ ký tự không phải số/dấu chấm, chỉ giữ dấu chấm đầu tiên và tối đa $decimals chữ số thập phân
+            'oninput="this.value = (this.value.replace(/[^0-9.]/g, \'\').match(/^\d*(\.\d{0,' . $decimals . '})?/) || [\'\'])[0]"',
+        ];
+
+        return implode(' ', $attributes);
     }
 
     /**

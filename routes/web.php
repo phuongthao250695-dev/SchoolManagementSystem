@@ -112,6 +112,9 @@ Route::middleware('auth')->group(function () {
         ->group(function () {
             Route::any('teaching-assignments-user', [TeachingAssignmentController::class, 'indexUser'])->name('teaching-assignments-user');
             Route::post('teaching-assignments-user/search', [TeachingAssignmentController::class, 'searchUser'])->name('teaching-assignments-user/search');
+            Route::match(['get', 'post'], 'teaching-assignments-user/classes/details', [TeachingAssignmentController::class, 'classDetailsUser'])->name('teaching-assignments-user/classes/details');
+            Route::post('teaching-assignments-user/classes/details/scores', [TeachingAssignmentController::class, 'scoreDetailsUser'])->name('teaching-assignments-user/classes/details/scores');
+            Route::post('teaching-assignments-user/classes/details/store', [TeachingAssignmentController::class, 'storeScoreDetailUser'])->name('teaching-assignments-user/classes/details/store');
             Route::post('teaching-assignments-user/class-options', [TeachingAssignmentController::class, 'classOptions'])->name('teaching-assignments-user/class-options');
             Route::post('teaching-assignments-user/subject-options', [TeachingAssignmentController::class, 'subjectOptions'])->name('teaching-assignments-user/subject-options');
             Route::post('teaching-assignments-user/semester-options', [TeachingAssignmentController::class, 'semesterOptions'])->name('teaching-assignments-user/semester-options');

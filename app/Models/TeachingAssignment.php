@@ -91,6 +91,25 @@ class TeachingAssignment extends Model
         return $query->paginate($perPage)->through(fn ($item) => (array) $item);
     }
 
+    /**
+     * Teaching assignment chưa xóa của user đang đăng nhập (teachers.user_id = $userId), trả [] nếu không tìm thấy.
+     *
+     * @return array<string, mixed>
+     */
+    public function getAssignmentByUser(int $id, int $userId): array
+    {
+        $assignment = DB::table('teaching_assignments as ta')
+            ->leftJoin('teachers as t', 't.id', '=', 'ta.teacher_id')
+            ->leftJoin('semesters as s', 's.id', '=', 'ta.semester_id')
+            ->select('ta.id', 'ta.class_id', 's.status as semester_status')
+            ->where('ta.id', $id)
+            ->where('ta.del_flg', 0)
+            ->where('t.user_id', $userId)
+            ->first();
+
+        return $assignment ? (array) $assignment : [];
+    }
+
     protected function listTeachingAssignmentsQuery(): Builder
     {
         return DB::table('teaching_assignments as ta')

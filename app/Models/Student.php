@@ -210,6 +210,41 @@ class Student extends Model
     }
 
     /**
+     * Student có thuộc class và chưa bị xóa hay không.
+     */
+    public function existsInClass(int $studentId, int $classId): bool
+    {
+        return Student::where('id', $studentId)
+            ->where('class_id', $classId)
+            ->where('del_flg', 0)
+            ->exists();
+    }
+
+    /**
+     * Student chưa bị xóa của 1 class, sắp xếp theo student_code tăng dần (màn hình nhập điểm): không phân trang.
+     * Left join student_scores của teaching assignment hiện tại (student_score_id = null khi chưa có điểm).
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function getStudentsByClassOrderByCode(int $classId, int $teachingAssignmentId): array
+    {
+        return DB::table('students as s')
+            ->leftJoin('student_scores as ss', function ($join) use ($teachingAssignmentId) {
+                $join->on('ss.student_id', '=', 's.id')
+                    ->where('ss.teaching_assignment_id', $teachingAssignmentId)
+                    ->where('ss.del_flg', 0);
+            })
+            ->select('s.id', 's.student_code', 's.full_name', 's.gender', 'ss.id as student_score_id')
+            ->where('s.class_id', $classId)
+            ->where('s.del_flg', 0)
+            ->orderBy('s.student_code')
+            ->orderBy('s.id')
+            ->get()
+            ->map(fn ($item) => (array) $item)
+            ->all();
+    }
+
+    /**
      * Danh sách student
      *
      * @param  array<string, mixed>  $params

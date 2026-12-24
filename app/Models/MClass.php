@@ -81,6 +81,36 @@ class MClass extends Model
     }
 
     /**
+     * Thông tin class + giáo viên chủ nhiệm (chỉ lấy khi teachers.status = 0 và users.status = 0), trả [] nếu không tìm thấy.
+     *
+     * @return array<string, mixed>
+     */
+    public function getClassInfoWithHomeroomTeacher(int $id): array
+    {
+        $class = DB::table('m_classes as c')
+            ->leftJoin('teachers as t', function ($join) {
+                $join->on('t.id', '=', 'c.homeroom_teacher_id')->where('t.status', 0);
+            })
+            ->leftJoin('users as u', function ($join) {
+                $join->on('u.id', '=', 't.user_id')->where('u.status', 0);
+            })
+            ->select(
+                'c.id',
+                'c.class_code',
+                'c.class_name',
+                'c.grade_level',
+                'c.school_year',
+                'c.status as class_status',
+                DB::raw('CASE WHEN u.id IS NULL THEN NULL ELSE t.full_name END as homeroom_teacher_name'),
+            )
+            ->where('c.id', $id)
+            ->where('c.del_flg', 0)
+            ->first();
+
+        return $class ? (array) $class : [];
+    }
+
+    /**
      *
      * @param  array<string, mixed>  $params
      */

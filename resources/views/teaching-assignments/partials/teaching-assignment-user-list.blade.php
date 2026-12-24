@@ -21,12 +21,19 @@
                     <td>{{ $teachingAssignment['subject_name'] ?? '—' }}</td>
                     <td>{{ $teachingAssignment['subject_code'] ?? '—' }}</td>
                     <td class="text-center">
-                        {{-- Chỉ hiển thị khi semesters.status = 0 và m_classes.status = 0 --}}
-                        @if ((int) ($teachingAssignment['semester_status'] ?? 1) === 0 && (int) ($teachingAssignment['class_status'] ?? 1) === 0)
-                            <button type="button" class="btn btn-sm btn-outline-primary">
-                                <i class="bi bi-pencil-square me-1"></i>Enter Scores
-                            </button>
-                        @endif
+                        <form method="POST" action="{{ route('teaching-assignments-user/classes/details') }}" class="d-inline">
+                            @csrf
+                            <input type="hidden" name="id" value="{{ $teachingAssignment['id'] }}">
+                            @if ((int) ($teachingAssignment['semester_status'] ?? 1) === 0 && (int) ($teachingAssignment['class_status'] ?? 1) === 0)
+                                <button type="submit" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-pencil-square me-1"></i>Enter Scores
+                                </button>
+                            @else
+                                <button type="submit" class="btn btn-sm btn-outline-secondary">
+                                    <i class="bi bi-eye me-1"></i>Detail
+                                </button>
+                            @endif
+                        </form>
                     </td>
                 </tr>
             @empty

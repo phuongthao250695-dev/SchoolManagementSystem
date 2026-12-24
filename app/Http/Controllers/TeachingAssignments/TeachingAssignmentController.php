@@ -5,11 +5,15 @@ namespace App\Http\Controllers\TeachingAssignments;
 use App\Enums\MClassGradeLevel;
 use App\Enums\SemesterStatus;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\TeachingAssignments\CreateStudentScoreDetailRequest;
 use App\Http\Requests\TeachingAssignments\CreateTeachingAssignmentRequest;
 use App\Http\Requests\TeachingAssignments\UpdateTeachingAssignmentByClassRequest;
 use App\Models\MClass;
 use App\Models\SearchHistory;
 use App\Models\Semester;
+use App\Models\Student;
+use App\Models\StudentScoreDetails;
+use App\Models\StudentScores;
 use App\Models\Subject;
 use App\Models\Teacher;
 use App\Models\TeachingAssignment;
@@ -197,6 +201,129 @@ class TeachingAssignmentController extends Controller
                 'success' => false,
                 'message' => __('custom.error_processing'),
             ], 500);
+        }
+    }
+
+    /**
+     * Màn hình nhập điểm của 1 teaching assignment (role user): thông tin class + danh sách students.
+     * Nhận id (teaching_assignments.id) bằng POST, chỉ xem được assignment của chính user.
+     */
+    public function classDetailsUser(Request $request): View|RedirectResponse
+    {
+        $request->validate([
+            'id' => 'required|integer',
+        ]);
+
+        $assignment = $this->teachingAssignment->getAssignmentByUser((int) $request->input('id'), (int) $request->user()->id);
+        $class = $assignment === [] ? [] : (new MClass)->getClassInfoWithHomeroomTeacher((int) $assignment['class_id']);
+
+        if ($class === []) {
+            return redirect()->route('teaching-assignments-user')->with('error', 'Teaching assignment not found.');
+        }
+
+        return view('teaching-assignments.user-class-details', [
+            'class' => $class,
+            // Chỉ cho nhập điểm khi semesters.status = 0 và m_classes.status = 0
+            'canEnterScores' => (int) ($assignment['semester_status'] ?? 1) === 0 && (int) $class['class_status'] === 0,
+            'teachingAssignmentId' => (int) $assignment['id'],
+            'students' => (new Student)->getStudentsByClassOrderByCode((int) $class['id'], (int) $assignment['id']),
+        ]);
+    }
+
+    /**
+     * Điểm chi tiết của 1 student_scores (AJAX, popup Detail). Không có dữ liệu thì báo lỗi.
+     * Chỉ xem được assignment của chính user.
+     */
+    public function scoreDetailsUser(Request $request): JsonResponse
+    {
+        $request->validate([
+            'teaching_assignment_id' => 'required|integer',
+            'student_score_id' => 'required|integer',
+        ]);
+
+        try {
+            $teachingAssignmentId = (int) $request->input('teaching_assignment_id');
+
+            $assignment = $this->teachingAssignment->getAssignmentByUser($teachingAssignmentId, (int) $request->user()->id);
+            $details = $assignment === []
+                ? []
+                : (new StudentScoreDetails)->getDetailsByStudentScore((int) $request->input('student_score_id'), $teachingAssignmentId);
+
+            if ($details === []) {
+                return response()->json(['success' => false, 'message' => 'No scores found.'], 404);
+            }
+
+            return response()->json([
+                'success' => true,
+                'html' => view('teaching-assignments.partials.student-score-detail-list', ['details' => $details])->render(),
+            ]);
+        } catch (Throwable $e) {
+            report($e);
+
+            return response()->json(['success' => false, 'message' => __('custom.error_processing')], 500);
+        }
+    }
+
+    /**
+     * Thêm điểm chi tiết cho 1 student (AJAX, popup Enter Scores).
+     * Chưa có student_scores của student trong teaching assignment thì tạo mới, sau đó thêm student_score_details.
+     */
+    public function storeScoreDetailUser(CreateStudentScoreDetailRequest $request): JsonResponse
+    {
+        $params = $request->validated();
+
+        DB::beginTransaction();
+
+        try {
+            $assignment = $this->teachingAssignment->getAssignmentByUser((int) $params['teaching_assignment_id'], (int) $request->user()->id);
+            $class = $assignment === [] ? [] : (new MClass)->getClassInfoWithHomeroomTeacher((int) $assignment['class_id']);
+
+            // Chỉ nhập điểm cho assignment của chính user, khi semesters.status = 0 và m_classes.status = 0
+            if ($class === [] || (int) $assignment['semester_status'] !== 0 || (int) $class['class_status'] !== 0) {
+                throw new InvalidArgumentException('Unable to enter scores for this teaching assignment.');
+            }
+
+            if (! (new Student)->existsInClass((int) $params['student_id'], (int) $class['id'])) {
+                throw new InvalidArgumentException('Student not found in this class.');
+            }
+
+            $studentScore = (new StudentScores)->findOrInsert(
+                (int) $params['teaching_assignment_id'],
+                (int) $params['student_id'],
+                isset($params['student_score_id']) ? (int) $params['student_score_id'] : null,
+            );
+
+            $detail = (new StudentScoreDetails)->insert([
+                'student_score_id' => $studentScore->id,
+                'score_type' => $params['score_type'],
+                'score' => $params['score'],
+                'description' => $params['description'] ?? null,
+            ]);
+
+            DB::commit();
+
+            Log::info('Student score detail created.', [
+                'student_score_detail_id' => $detail->id,
+                'student_score_id' => $studentScore->id,
+                'created_by' => $request->user()->id,
+            ]);
+
+            session()->flash('status', 'Score saved successfully.');
+
+            return response()->json([
+                'success' => true,
+                'url' => route('teaching-assignments-user/classes/details', ['id' => $params['teaching_assignment_id']]),
+            ]);
+        } catch (InvalidArgumentException $e) {
+            DB::rollBack();
+            report($e);
+
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 422);
+        } catch (Throwable $e) {
+            DB::rollBack();
+            report($e);
+
+            return response()->json(['success' => false, 'message' => __('custom.error_processing')], 500);
         }
     }
 

@@ -56,7 +56,7 @@
         </li>
         @endif
         <li class="nav-item">
-            <a href="{{ auth()->user()->isAdmin() ? route('teaching-assignments') : route('teaching-assignments-user') }}" class="nav-link sidebar-link {{ request()->routeIs('teaching-assignments', 'teaching-assignments/create', 'teaching-assignments/edit', 'teaching-assignments-user') ? 'active' : '' }}" title="Teaching Assignment">
+            <a href="{{ auth()->user()->isAdmin() ? route('teaching-assignments') : route('teaching-assignments-user') }}" class="nav-link sidebar-link {{ request()->routeIs('teaching-assignments', 'teaching-assignments/create', 'teaching-assignments/edit', 'teaching-assignments-user', 'teaching-assignments-user/classes/details') ? 'active' : '' }}" title="Teaching Assignment">
                 <i class="bi bi-journal-check"></i>
                 <span class="sidebar-link-text">Teaching Assignment</span>
             </a>

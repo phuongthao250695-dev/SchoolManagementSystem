@@ -15,6 +15,12 @@ return [
 	'user_inactive_teaching' => 'This teacher is currently assigned to teach.',
 	'user_inactive_success' => 'User inactivated successfully.',
 	'user_inactive_work_history_description' => 'User was unactived',
+	'score_type' => [
+	    'regular' => 'Regular',
+	    'fifteen_minute' => 'Fifteen Minute',
+	    'midterm' => 'Midterm',
+	    'final' => 'Final',
+	],
 	'positions' => [
 	    // School Leadership
 	    'principal' => 'Principal',
