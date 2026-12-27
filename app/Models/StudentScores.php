@@ -88,7 +88,7 @@ class StudentScores extends Model
                 $join->on('ssd.student_score_id', '=', 'ss.id')
                     ->where('ssd.del_flg', 0);
             })
-            ->select('su.id as subject_id', 'su.name as subject_name', 'ssd.score_type', 'ssd.score')
+            ->select('su.id as subject_id', 'su.name as subject_name', 'ss.total_score', 'ssd.score_type', 'ssd.score')
             ->where('ta.class_id', $classId)
             ->where('ta.semester_id', $semesterId)
             ->where('ta.status', 0)
@@ -107,6 +107,7 @@ class StudentScores extends Model
                 'fifteen_minute' => [],
                 'midterm' => [],
                 'final' => [],
+                'total_score' => $row->total_score === null ? null : rtrim(rtrim(number_format((float) $row->total_score, 2, '.', ''), '0'), '.'),
             ];
 
             if ($row->score_type !== null) {

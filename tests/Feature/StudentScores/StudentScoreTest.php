@@ -89,7 +89,7 @@ class StudentScoreTest extends TestCase
             'semester_id' => $semester->id, 'created_at' => now(), 'updated_at' => now(),
         ]);
         $ssId = DB::table('student_scores')->insertGetId([
-            'teaching_assignment_id' => $taId, 'student_id' => $student->id, 'created_at' => now(), 'updated_at' => now(),
+            'teaching_assignment_id' => $taId, 'student_id' => $student->id, 'total_score' => 7.63, 'created_at' => now(), 'updated_at' => now(),
         ]);
         foreach ([['regular', 8], ['regular', 9.5], ['final', 7]] as [$type, $score]) {
             DB::table('student_score_details')->insert([
@@ -105,7 +105,9 @@ class StudentScoreTest extends TestCase
             ->assertOk()
             ->assertJsonPath('success', true)
             ->assertSee('Mathematics')
-            ->assertSee('8, 9.5');
+            ->assertSee('8, 9.5')
+            ->assertSee('Total Score')
+            ->assertSee('7.63');
 
         // Semester khác không có phân công nên không có môn nào
         $this->actingAs($admin)

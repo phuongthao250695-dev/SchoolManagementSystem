@@ -8,6 +8,7 @@
                 <th scope="col">Fifteen Minute</th>
                 <th scope="col">Midterm</th>
                 <th scope="col">Final</th>
+                <th scope="col">Total Score</th>
             </tr>
         </thead>
         <tbody>
@@ -19,10 +20,11 @@
                     <td>{{ $subject['fifteen_minute'] ?? '—' }}</td>
                     <td>{{ $subject['midterm'] ?? '—' }}</td>
                     <td>{{ $subject['final'] ?? '—' }}</td>
+                    <td class="fw-semibold">{{ $subject['total_score'] ?? '—' }}</td>
                 </tr>
             @empty
                 <tr>
-                    <td colspan="6" class="text-center text-body-secondary py-5">No subjects found.</td>
+                    <td colspan="7" class="text-center text-body-secondary py-5">No subjects found.</td>
                 </tr>
             @endforelse
         </tbody>
