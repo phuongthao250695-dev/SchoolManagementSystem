@@ -316,12 +316,12 @@ class MClass extends Model
     /**
      * Lớp đang hoạt động (status = Active, chưa xóa) mà teacher đang chủ nhiệm, null nếu không có.
      *
-     * @return array{class_name: string, class_code: string}|null
+     * @return array{id: int, class_name: string, class_code: string}|null
      */
     public function getActiveHomeroomClassByTeacher(int $teacherId): ?array
     {
         $class = DB::table('m_classes')
-            ->select('class_name', 'class_code')
+            ->select('id', 'class_name', 'class_code')
             ->where('homeroom_teacher_id', $teacherId)
             ->where('status', MClassStatus::Active->value)
             ->where('del_flg', 0)

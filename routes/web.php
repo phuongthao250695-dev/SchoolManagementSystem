@@ -5,6 +5,7 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Users\UserController;
 use App\Http\Controllers\Profiles\ProfileController;
 use App\Http\Controllers\Classes\MClassController;
+use App\Http\Controllers\Classes\MClassHomeRoomController;
 use App\Http\Controllers\Students\StudentController;
 use App\Http\Controllers\Subjects\SubjectController;
 use App\Http\Controllers\Semesters\SemesterController;
@@ -114,6 +115,10 @@ Route::middleware('auth')->group(function () {
     */
     Route::middleware('role:user')
         ->group(function () {
+            // Lớp đang chủ nhiệm (menu Class của role user)
+            Route::any('homeroom-class', [MClassHomeRoomController::class, 'index'])->name('homeroom-class');
+            Route::post('homeroom-class/scores', [MClassHomeRoomController::class, 'scores'])->name('homeroom-class/scores');
+            Route::post('student_information', [MClassHomeRoomController::class, 'studentInformation'])->name('student_information');
             Route::any('teaching-assignments-user', [TeachingAssignmentController::class, 'indexUser'])->name('teaching-assignments-user');
             Route::post('teaching-assignments-user/search', [TeachingAssignmentController::class, 'searchUser'])->name('teaching-assignments-user/search');
             Route::match(['get', 'post'], 'teaching-assignments-user/classes/details', [TeachingAssignmentController::class, 'classDetailsUser'])->name('teaching-assignments-user/classes/details');
