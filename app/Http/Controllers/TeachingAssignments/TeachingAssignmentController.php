@@ -253,9 +253,16 @@ class TeachingAssignmentController extends Controller
                 return response()->json(['success' => false, 'message' => 'No scores found.'], 404);
             }
 
+            // Nút Delete chỉ hiện khi còn được nhập điểm (semesters.status = 0 và m_classes.status = 0)
+            $class = (new MClass)->getClassInfoWithHomeroomTeacher((int) $assignment['class_id']);
+            $canDelete = (int) ($assignment['semester_status'] ?? 1) === 0 && (int) ($class['class_status'] ?? 1) === 0;
+
             return response()->json([
                 'success' => true,
-                'html' => view('teaching-assignments.partials.student-score-detail-list', ['details' => $details])->render(),
+                'html' => view('teaching-assignments.partials.student-score-detail-list', [
+                    'details' => $details,
+                    'canDelete' => $canDelete,
+                ])->render(),
             ]);
         } catch (Throwable $e) {
             report($e);
@@ -299,6 +306,8 @@ class TeachingAssignmentController extends Controller
                 'score' => $params['score'],
                 'description' => $params['description'] ?? null,
             ]);
+
+            (new StudentScores)->updateTotalScore((int) $studentScore->id);
 
             DB::commit();
 

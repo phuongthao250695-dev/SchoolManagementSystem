@@ -76,7 +76,7 @@ Field trong form (copy đúng mẫu này):
 - Ngày: input `type="text"` + class `js-datepicker`, value dạng `Y-m-d`. Hiển thị bằng `formatDate()`.
 - Field chỉ nhập số: `@digitsOnly(11)` (xem `helpers.md`). Option của select lấy từ Enum `cases()` (xem `enums.md`).
 - Form: mọi form POST phải có `@csrf`. Mở form sửa bằng POST form kèm hidden `id` (xem `users/partials/user-list.blade.php`).
-- Text hiển thị trên UI: tiếng Anh (menu sidebar hiện có tiếng Việt "Quản lý User", giữ nguyên). Comment Blade `{{-- --}}`: tiếng Việt.
+- Text hiển thị trên UI: tiếng Anh. Comment Blade `{{-- --}}`: tiếng Việt.
 - Icon: Bootstrap Icons `<i class="bi bi-..."></i>`.
 
 ## View không dùng (không lấy làm mẫu)

@@ -119,6 +119,7 @@ Route::middleware('auth')->group(function () {
             Route::match(['get', 'post'], 'teaching-assignments-user/classes/details', [TeachingAssignmentController::class, 'classDetailsUser'])->name('teaching-assignments-user/classes/details');
             Route::post('teaching-assignments-user/classes/details/scores', [TeachingAssignmentController::class, 'scoreDetailsUser'])->name('teaching-assignments-user/classes/details/scores');
             Route::post('teaching-assignments-user/classes/details/store', [TeachingAssignmentController::class, 'storeScoreDetailUser'])->name('teaching-assignments-user/classes/details/store');
+            Route::post('student_score_details/delete', [StudentScoreController::class, 'delete'])->name('student_score_details/delete');
             Route::post('teaching-assignments-user/class-options', [TeachingAssignmentController::class, 'classOptions'])->name('teaching-assignments-user/class-options');
             Route::post('teaching-assignments-user/subject-options', [TeachingAssignmentController::class, 'subjectOptions'])->name('teaching-assignments-user/subject-options');
             Route::post('teaching-assignments-user/semester-options', [TeachingAssignmentController::class, 'semesterOptions'])->name('teaching-assignments-user/semester-options');

@@ -47,6 +47,28 @@ class StudentScores extends Model
     }
 
     /**
+     * Tính lại total_score từ các student_score_details chưa xóa, hệ số theo config custom.score_coefficients:
+     * tổng (điểm * hệ số) / tổng hệ số, làm tròn 2 chữ số. Không còn điểm nào thì total_score = null.
+     */
+    public function updateTotalScore(int $studentScoreId): void
+    {
+        $coefficients = config('custom.score_coefficients');
+
+        $details = DB::table('student_score_details')
+            ->select('score_type', 'score')
+            ->where('student_score_id', $studentScoreId)
+            ->where('del_flg', 0)
+            ->get();
+
+        $sum = $details->sum(fn ($detail) => (float) $detail->score * $coefficients[$detail->score_type]);
+        $weight = $details->sum(fn ($detail) => $coefficients[$detail->score_type]);
+
+        StudentScores::findOrFail($studentScoreId)->update([
+            'total_score' => $weight > 0 ? round($sum / $weight, 2) : null,
+        ]);
+    }
+
+    /**
      * Điểm của 1 student theo từng môn trong 1 semester của class (teaching_assignments.status = 0).
      * Mỗi môn 1 dòng, điểm cùng loại nối bằng ", " theo thứ tự nhập (môn chưa có điểm thì để null).
      * Gom nhóm bằng PHP để không phụ thuộc GROUP_CONCAT của từng loại database.
@@ -62,7 +84,10 @@ class StudentScores extends Model
                     ->where('ss.student_id', $studentId)
                     ->where('ss.del_flg', 0);
             })
-            ->leftJoin('student_score_details as ssd', 'ssd.student_score_id', '=', 'ss.id')
+            ->leftJoin('student_score_details as ssd', function ($join) {
+                $join->on('ssd.student_score_id', '=', 'ss.id')
+                    ->where('ssd.del_flg', 0);
+            })
             ->select('su.id as subject_id', 'su.name as subject_name', 'ssd.score_type', 'ssd.score')
             ->where('ta.class_id', $classId)
             ->where('ta.semester_id', $semesterId)

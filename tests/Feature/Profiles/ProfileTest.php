@@ -33,14 +33,14 @@ class ProfileTest extends TestCase
         $this->actingAs($user)->get(route('profile'))
             ->assertOk()
             ->assertSee('Profile')
-            ->assertDontSee('Quản lý User');
+            ->assertDontSee('title="User"', false);
     }
 
     public function test_admin_sees_users_menu(): void
     {
         $admin = $this->makeUser('admin');
 
-        $this->actingAs($admin)->get(route('profile'))->assertOk()->assertSee('Quản lý User');
+        $this->actingAs($admin)->get(route('profile'))->assertOk()->assertSee('title="User"', false);
     }
 
     public function test_update_profile_keeps_role_and_teacher_fixed_fields(): void

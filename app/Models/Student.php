@@ -234,7 +234,7 @@ class Student extends Model
                     ->where('ss.teaching_assignment_id', $teachingAssignmentId)
                     ->where('ss.del_flg', 0);
             })
-            ->select('s.id', 's.student_code', 's.full_name', 's.gender', 'ss.id as student_score_id')
+            ->select('s.id', 's.student_code', 's.full_name', 's.gender', 'ss.id as student_score_id', 'ss.total_score')
             ->where('s.class_id', $classId)
             ->where('s.del_flg', 0)
             ->orderBy('s.student_code')

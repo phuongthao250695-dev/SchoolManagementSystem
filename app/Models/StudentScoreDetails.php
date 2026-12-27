@@ -43,9 +43,37 @@ class StudentScoreDetails extends Model
             ->where('ss.id', $studentScoreId)
             ->where('ss.teaching_assignment_id', $teachingAssignmentId)
             ->where('ss.del_flg', 0)
+            ->where('sd.del_flg', 0)
             ->orderBy('sd.id')
             ->get()
             ->map(fn ($item) => (array) $item)
             ->all();
+    }
+
+    /**
+     * Xóa mềm 1 dòng điểm chi tiết thuộc teaching assignment.
+     * Trả về false nếu không tìm thấy, đã bị xóa hoặc thuộc teaching assignment khác.
+     */
+    public function deleteDetail(int $id, int $teachingAssignmentId, int $deletedBy): StudentScoreDetails|false
+    {
+        $detail = StudentScoreDetails::where('id', $id)
+            ->where('del_flg', 0)
+            ->whereIn('student_score_id', StudentScores::select('id')
+                ->where('teaching_assignment_id', $teachingAssignmentId)
+                ->where('del_flg', 0))
+            ->first();
+
+        if ($detail === null) {
+            return false;
+        }
+
+        // Các cột del_* không nằm trong Fillable, chỉ được ghi qua chức năng xóa
+        $detail->forceFill([
+            'del_flg' => 1,
+            'del_at' => now()->toDateString(),
+            'del_by' => $deletedBy,
+        ])->save();
+
+        return $detail;
     }
 }

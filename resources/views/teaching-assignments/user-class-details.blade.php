@@ -53,6 +53,7 @@
                         <th scope="col">Student Code</th>
                         <th scope="col">Full Name</th>
                         <th scope="col">Gender</th>
+                        <th scope="col" class="text-center">Total Score</th>
                         <th scope="col" class="text-center">Scores Detail</th>
                         @if ($canEnterScores)
                             <th scope="col" class="text-center">Enter Scores</th>
@@ -65,6 +66,7 @@
                             <td class="fw-semibold">{{ $student['student_code'] }}</td>
                             <td>{{ $student['full_name'] }}</td>
                             <td>{{ \App\Enums\StudentGender::tryFrom((string) $student['gender'])?->label() ?? '—' }}</td>
+                            <td class="text-center fw-semibold">{{ $student['total_score'] === null ? '—' : rtrim(rtrim(number_format((float) $student['total_score'], 2, '.', ''), '0'), '.') }}</td>
                             <td class="text-center">
                                 <button type="button" class="btn btn-sm btn-outline-primary js-score-detail"
                                         data-student-score-id="{{ $student['student_score_id'] }}"
@@ -88,7 +90,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="{{ $canEnterScores ? 5 : 4 }}" class="text-center text-body-secondary py-5">
+                            <td colspan="{{ $canEnterScores ? 6 : 5 }}" class="text-center text-body-secondary py-5">
                                 No students found.
                             </td>
                         </tr>
@@ -100,7 +102,7 @@
     {{-- Popup Scores Detail (không dùng Bootstrap JS) --}}
     <div id="scoreDetailPopup" class="teacher-popup d-none" role="dialog" aria-modal="true" aria-labelledby="scoreDetailPopupTitle">
         <div class="teacher-popup-backdrop js-score-detail-close"></div>
-        <div class="teacher-popup-dialog assignment-popup-dialog">
+        <div class="teacher-popup-dialog score-popup-dialog">
             <div class="teacher-popup-header">
                 <h4 id="scoreDetailPopupTitle" class="teacher-popup-title mb-0">Scores Detail</h4>
                 <button type="button" class="btn-close js-score-detail-close" aria-label="Close"></button>
@@ -113,6 +115,9 @@
     </div>
 
     @if ($canEnterScores)
+        {{-- Popup confirm xóa điểm --}}
+        @include('components.common.confirm-popup')
+
         {{-- Popup Enter Scores (không dùng Bootstrap JS) --}}
         <div id="scorePopup" class="teacher-popup d-none" role="dialog" aria-modal="true" aria-labelledby="scorePopupTitle">
             <div class="teacher-popup-backdrop js-score-popup-close"></div>
@@ -292,12 +297,58 @@
             });
         });
 
+        // Delete: confirm -> AJAX POST, thành công thì load lại trang details (flash status do server đặt)
+        $detailPopup.on('click', '.js-score-detail-delete', function () {
+            const $button = $(this);
+
+            window.ConfirmPopup.open({
+                title: 'Delete Score',
+                message: 'Are you sure you want to delete this score?',
+                confirmText: 'Delete',
+                onConfirm: function () {
+                    $button.prop('disabled', true);
+
+                    $.ajax({
+                        url: "{{ route('student_score_details/delete') }}",
+                        type: 'POST',
+                        data: {
+                            _token: $('meta[name="csrf-token"]').attr('content'),
+                            teaching_assignment_id: {{ $teachingAssignmentId }},
+                            id: $button.data('id')
+                        },
+                        dataType: 'json',
+                        success: function (res) {
+                            if (res.success) {
+                                window.location.href = res.url;
+                                return;
+                            }
+                            $button.prop('disabled', false);
+                            window.MessagePopup.open({ title: 'Notice', message: res.message || 'Unable to delete the score.' });
+                        },
+                        error: function (xhr) {
+                            let message = 'An error occurred while deleting the score. Please try again.';
+                            if (xhr.status === 419) {
+                                message = 'Your session has expired. Please refresh the page.';
+                            } else if (xhr.responseJSON?.message) {
+                                message = xhr.responseJSON.message;
+                            }
+                            $button.prop('disabled', false);
+                            window.MessagePopup.open({ title: 'Notice', message: message });
+                        }
+                    });
+                }
+            });
+        });
+
         $detailPopup.on('click', '.js-score-detail-close', closeDetailPopup);
-        $(document).on('keydown', function (e) {
-            if (e.key === 'Escape' && !$detailPopup.hasClass('d-none') && $('#messagePopup').hasClass('d-none')) {
+        // Capture: chạy trước handler Esc của popup confirm, để Esc không đóng luôn cả popup Detail
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && !$detailPopup.hasClass('d-none')
+                && $('#messagePopup').hasClass('d-none')
+                && !$('body').hasClass('confirm-popup-open')) {
                 closeDetailPopup();
             }
-        });
+        }, true);
     });
 </script>
 @endpush

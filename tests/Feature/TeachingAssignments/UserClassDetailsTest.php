@@ -142,4 +142,96 @@ class UserClassDetailsTest extends TestCase
             ->assertSee('js-score-detail', false)
             ->assertSeeInOrder(['data-student-score-id=""', 'disabled'], false);
     }
+
+    // ---- Delete score detail ----
+
+    private function createDetail(): int
+    {
+        $this->actingAs($this->user)
+            ->postJson(route('teaching-assignments-user/classes/details/store'), $this->payload())
+            ->assertOk();
+
+        return (int) DB::table('student_score_details')->value('id');
+    }
+
+    public function test_user_can_delete_score_detail(): void
+    {
+        $id = $this->createDetail();
+
+        $this->actingAs($this->user)
+            ->postJson(route('student_score_details/delete'), ['teaching_assignment_id' => $this->assignmentId, 'id' => $id])
+            ->assertOk()
+            ->assertJson([
+                'success' => true,
+                'url' => route('teaching-assignments-user/classes/details', ['id' => $this->assignmentId]),
+            ]);
+
+        $this->assertDatabaseHas('student_score_details', ['id' => $id, 'del_flg' => 1, 'del_by' => $this->user->id]);
+        $this->assertNotNull(DB::table('student_score_details')->value('del_at'));
+
+        // Dòng đã xóa không còn trong popup Scores Detail
+        $this->actingAs($this->user)
+            ->postJson(route('teaching-assignments-user/classes/details/scores'), [
+                'teaching_assignment_id' => $this->assignmentId,
+                'student_score_id' => DB::table('student_scores')->value('id'),
+            ])
+            ->assertStatus(404);
+    }
+
+    public function test_user_cannot_delete_other_users_score_detail(): void
+    {
+        $id = $this->createDetail();
+
+        $this->actingAs(User::factory()->create())
+            ->postJson(route('student_score_details/delete'), ['teaching_assignment_id' => $this->assignmentId, 'id' => $id])
+            ->assertStatus(422);
+
+        $this->assertDatabaseHas('student_score_details', ['id' => $id, 'del_flg' => 0]);
+    }
+
+    public function test_score_detail_cannot_be_deleted_when_class_is_not_active(): void
+    {
+        $id = $this->createDetail();
+        DB::table('m_classes')->update(['status' => 1]);
+
+        $this->actingAs($this->user)
+            ->postJson(route('student_score_details/delete'), ['teaching_assignment_id' => $this->assignmentId, 'id' => $id])
+            ->assertStatus(422);
+
+        $this->assertDatabaseHas('student_score_details', ['id' => $id, 'del_flg' => 0]);
+    }
+
+    // ---- Total score ----
+
+    public function test_total_score_is_recalculated_after_add_and_delete(): void
+    {
+        foreach ([['regular', 8], ['regular', 9], ['fifteen_minute', 7], ['fifteen_minute', 6], ['midterm', 8], ['final', 9]] as [$type, $score]) {
+            $this->actingAs($this->user)
+                ->postJson(route('teaching-assignments-user/classes/details/store'), $this->payload(['score_type' => $type, 'score' => (string) $score]))
+                ->assertOk();
+        }
+
+        // (8 + 9 + 7 + 6 + 8*2 + 9*3) / 9 = 8.11
+        $this->assertEquals(8.11, DB::table('student_scores')->value('total_score'));
+        $this->actingAs($this->user)
+            ->get(route('teaching-assignments-user/classes/details', ['id' => $this->assignmentId]))
+            ->assertSee('8.11');
+
+        // Xóa điểm final: 46 / 6 = 7.67
+        $this->deleteDetail((int) DB::table('student_score_details')->where('score_type', 'final')->value('id'));
+        $this->assertEquals(7.67, DB::table('student_scores')->value('total_score'));
+
+        // Xóa hết điểm thì total_score về null
+        foreach (DB::table('student_score_details')->where('del_flg', 0)->pluck('id') as $id) {
+            $this->deleteDetail((int) $id);
+        }
+        $this->assertNull(DB::table('student_scores')->value('total_score'));
+    }
+
+    private function deleteDetail(int $id): void
+    {
+        $this->actingAs($this->user)
+            ->postJson(route('student_score_details/delete'), ['teaching_assignment_id' => $this->assignmentId, 'id' => $id])
+            ->assertOk();
+    }
 }
