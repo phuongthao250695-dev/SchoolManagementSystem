@@ -74,6 +74,20 @@ class UserInactiveTest extends TestCase
         return $this->actingAs($this->admin)->post(route('users/inactive'), ['id' => $this->user->id]);
     }
 
+    public function test_admin_cannot_inactive_own_account(): void
+    {
+        // Admin cũng đang chủ nhiệm lớp: lỗi tự inactive phải được kiểm tra trước
+        $this->teacher->update(['user_id' => $this->admin->id]);
+        $this->createClass(['homeroom_teacher_id' => $this->teacher->id]);
+
+        $this->actingAs($this->admin)
+            ->post(route('users/inactive'), ['id' => $this->admin->id])
+            ->assertRedirect(route('users/edit', ['id' => $this->admin->id]))
+            ->assertSessionHas('error', __('custom.user_inactive_self'));
+
+        $this->assertSame(0, (int) $this->admin->fresh()->status);
+    }
+
     public function test_cannot_inactive_homeroom_teacher(): void
     {
         $this->createClass(['homeroom_teacher_id' => $this->teacher->id]);

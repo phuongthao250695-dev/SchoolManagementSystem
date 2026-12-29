@@ -244,8 +244,8 @@ class UserController extends Controller
     }
 
     /**
-     * Inactive user + teacher. Không cho inactive khi teacher đang chủ nhiệm lớp
-     * hoặc đang được phân công giảng dạy.
+     * Inactive user + teacher. Không cho tự inactive chính mình, hoặc khi teacher đang chủ nhiệm lớp
+     * hay đang được phân công giảng dạy.
      */
     public function inactive(Request $request): RedirectResponse
     {
@@ -258,6 +258,11 @@ class UserController extends Controller
         DB::beginTransaction();
 
         try {
+            // Không cho admin tự inactive tài khoản đang đăng nhập
+            if ($id === (int) $request->user()->id) {
+                throw new InvalidArgumentException(__('custom.user_inactive_self'));
+            }
+
             $teacher = (new Teacher())->getByUserId($id);
 
             if ($teacher) {

@@ -12,6 +12,7 @@ return [
 	'subject_code_exists' => 'This subject code already exists.',
 	'user_inactive_confirm_title' => 'Inactive User',
 	'user_inactive_confirm_message' => 'Are you sure you want to inactive this user?',
+	'user_inactive_self' => 'You cannot inactive your own account.',
 	'user_inactive_homeroom' => 'This teacher is currently the homeroom teacher of class :class_name (:class_code).',
 	'user_inactive_teaching' => 'This teacher is currently assigned to teach.',
 	'user_inactive_success' => 'User inactivated successfully.',
