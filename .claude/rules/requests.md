@@ -85,5 +85,5 @@ Có thể thêm method lấy dữ liệu đã lọc, vd `LoginRequest::credentia
 
 ## Ghi nhận về code cũ (không tự sửa)
 
-- `CreateUserRequest`: comment của `authorize()` bị copy từ RegisterRequest ("guest"), `role` chỉ có `required`, và thiếu rule cho các field teacher (`date_of_birth`, `gender`, `phone`, `address`).
+- `CreateUserRequest`: comment của `authorize()` bị copy từ RegisterRequest ("guest"), và thiếu rule cho các field teacher (`date_of_birth`, `gender`, `phone`, `address`).
 - Create và Update đang lặp rule, chưa có trait dùng chung. Không refactor khi chưa được yêu cầu.

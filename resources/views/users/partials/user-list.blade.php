@@ -30,16 +30,19 @@
                         {{ formatDate($user['employment_date']) }}
                     </td>
                     <td class="text-center">
-                        <form action="{{ route('users/edit') }}" method="POST" class="d-inline">
-                            @csrf
-                            <input type="hidden" name="id" value="{{ $user['id'] }}">
-                            <button type="submit"
-                                    class="btn btn-sm btn-outline-primary"
-                                    title="Edit"
-                                    aria-label="Edit {{ $user['name'] }}">
-                                <i class="bi bi-pencil-square"></i>
-                            </button>
-                        </form>
+                        {{-- User Inactive không được sửa nên ẩn nút Edit --}}
+                        @if ((int) $user['status'] === 0)
+                            <form action="{{ route('users/edit') }}" method="POST" class="d-inline">
+                                @csrf
+                                <input type="hidden" name="id" value="{{ $user['id'] }}">
+                                <button type="submit"
+                                        class="btn btn-sm btn-outline-primary"
+                                        title="Edit"
+                                        aria-label="Edit {{ $user['name'] }}">
+                                    <i class="bi bi-pencil-square"></i>
+                                </button>
+                            </form>
+                        @endif
                     </td>
                 </tr>
             @empty

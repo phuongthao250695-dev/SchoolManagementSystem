@@ -54,7 +54,7 @@ enum TeacherContractType: string
 ## Cách sử dụng
 
 - **Model cast**: `'role' => UserRole::class` trong `User::casts()`. Riêng `status` đang cast `'boolean'`, không phải enum, nên không tự đổi.
-- **Validation**: `Rule::enum(UserRole::class)` (xem `app/Http/Requests/Users/UpdateUserRequest.php`). Lưu ý `CreateUserRequest` chỉ có `'role' => ['required']`, nhưng code mới nên dùng `Rule::enum`.
+- **Validation**: `Rule::enum(UserRole::class)` (xem `app/Http/Requests/Users/UpdateUserRequest.php`).
 - **Kiểm tra trong Model trước khi ghi**: dùng `UserRole::tryFrom($value)`, trả về `false` nếu không hợp lệ (xem `User::insert()`, `User::updateUser()`).
 - **Giá trị bắt buộc phải hợp lệ**: dùng `UserRole::from(...)`, sẽ ném `ValueError` nếu sai (xem `EnsureUserHasRole`).
 - **So sánh**: `$this->role === UserRole::Admin` (xem `User::hasRole()`).

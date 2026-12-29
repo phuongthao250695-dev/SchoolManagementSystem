@@ -20,7 +20,7 @@ File mẫu: `app/Models/User.php` (casts, enum, query method), `app/Models/Teach
 - Model mới: theo kiểu của Model gần nhất. Không dùng `$guarded`.
 - **`role` cố ý không nằm trong Fillable** (chống tự nâng quyền khi đăng ký). Không thêm vào.
   - Muốn ghi các cột ngoài Fillable thì dùng `forceFill([...])->save()` (mẫu: `database/seeders/AdminUserSeeder.php`).
-  - Lỗi hiện tại: `User::insert()` và `User::updateUser()` truyền `role`/`status` vào `create()`/`update()`. Hai cột này không có trong Fillable nên **bị bỏ qua âm thầm** (project không bật `preventSilentlyDiscardingAttributes`). Không tự sửa, chỉ báo cáo.
+  - `create()`/`update()` **bỏ qua âm thầm** cột ngoài Fillable (project không bật `preventSilentlyDiscardingAttributes`). Vì vậy `User::insert()` và `User::updateUser()` ghi `role` bằng `forceFill`.
 
 ## Casts và giá trị mặc định
 
@@ -48,7 +48,7 @@ Logic đọc/ghi viết thành **instance method** của Model. Controller gọi
 - **Phân trang**: `$query->paginate($perPage)->through(fn ($item) => (array) $item)`.
 - **Chi tiết**: trả `array`, và `[]` nếu không tìm thấy (`getUserDetail()`).
 - **Ghi**: dùng Eloquent `Model::create([...])` / `$model->update([...])`. Kiểm tra enum bằng `tryFrom()` trước, trả về `false` nếu dữ liệu không hợp lệ hoặc không tìm thấy bản ghi. Controller biến `false` thành exception để rollback.
-- Các bản ghi hiện tại được lọc theo `u.status = 0` (active) trong cả list lẫn detail.
+- Danh sách user hiển thị cả active lẫn inactive (lọc qua ô Status). Chi tiết (`getUserDetail()`) chỉ lấy `u.status = 0` (active), nên user inactive không có nút Edit.
 
 ## Relationships
 
@@ -64,7 +64,4 @@ Scope, Accessor/Mutator (`Attribute`), SoftDeletes, Model Events/Observer. Proje
 
 ## Ghi nhận lỗi khác (không tự sửa)
 
-- `User::getUser()` query bảng `'user'` (sai, phải là `users`). Method này không được gọi ở đâu.
-- `User::insert(): array` trả về `false` khi role sai, nên sẽ gây `TypeError` vì return type là `array`.
 - `Teacher::insert()` sinh `teacher_code = '00' . (max(id) + 1)` và truy cập `$params['date_of_birth']`... mà không có `?? null`.
-- Các method `getListUser()`, `searchListUser()` cũ không còn được Controller gọi.

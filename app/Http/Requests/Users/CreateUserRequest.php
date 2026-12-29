@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Users;
 
+use App\Enums\UserRole;
 use App\Models\User;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -33,7 +34,7 @@ class CreateUserRequest extends FormRequest
                 'max:255',
                 Rule::unique(User::class, 'email'),
             ],
-            'role' => ['required'],
+            'role' => ['required', Rule::enum(UserRole::class)],
             // 'teacher_code' => ['required'],
             'employment_date' => ['required', 'date'],
             'subjects' => ['nullable', 'array'],

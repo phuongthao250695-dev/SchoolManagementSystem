@@ -85,7 +85,7 @@ class User extends Authenticatable
     }
 
     /**
-     * Query gốc của danh sách user (dùng chung cho list, search, paginate).
+     * Query gốc của danh sách user (dùng cho paginateListUser).
      */
     protected function listUserQuery(): Builder
     {
@@ -108,24 +108,7 @@ class User extends Authenticatable
                 't.resignation_date'
             )
             ->leftJoin('teachers as t', 'u.id', '=', 't.user_id')
-            ->where('u.status', 0)
             ->orderBy('u.id');
-    }
-
-    public function getListUser(): array
-    {
-        return $this->listUserQuery()->get()->map(fn($item) => (array) $item)->toArray();
-    }
-
-    public function searchListUser(array $params = []): array
-    {
-        $query = $this->listUserQuery();
-        $query = $this->whereConditions($query, $params);
-
-        $data = $query->get()->map(fn($item) => (array) $item)->toArray();
-
-        return $data;
-
     }
 
     public function whereConditions($query, array $params = []): Builder
@@ -171,7 +154,7 @@ class User extends Authenticatable
             ->orderBy('u.id');
     }
 
-    public function insert($params = []):array
+    public function insert($params = []): array|false
     {
         $role = UserRole::tryFrom($params['role']);
 
@@ -183,12 +166,13 @@ class User extends Authenticatable
         // $password = config('custom.encrypt_user_password');
         $password = $this->generatePassword();
 
-        $user = User::create([
+        $user = new User([
             'name' => $params['name'],
             'email' => $params['email'],
-            'role' => $role->value,
             'password' => $password,
         ]);
+        // role không nằm trong Fillable -> dùng forceFill, mass assignment sẽ bỏ qua giá trị
+        $user->forceFill(['role' => $role->value])->save();
 
         return [
             'user' => $user,
@@ -197,27 +181,25 @@ class User extends Authenticatable
     }
 
     /**
-     * Cập nhật thông tin tài khoản (name, email, role, status).
+     * Cập nhật thông tin tài khoản (name, email, role). status chỉ đổi qua inactiveUser().
      *
-     * @param  array<string, mixed>  $params  name, email, role, status
+     * @param  array<string, mixed>  $params  name, email, role
      */
     public function updateUser(int $id, array $params = []): User|false
     {
         $role = UserRole::tryFrom((string) ($params['role'] ?? ''));
-        $status = UserStatus::tryFrom((int) ($params['status'] ?? -1));
         $user = User::find($id);
 
-        if (!$role || !$status || !$user) {
+        if (!$role || !$user) {
             return false;
         }
 
         // forceFill : gán giá trị cho các thuộc tính của Model mà không kiểm tra $fillable hoặc $guarded.
-        $user->update([
+        $user->forceFill([
             'name' => $params['name'],
             'email' => $params['email'],
             'role' => $role->value,
-            'status' => $status->value,
-        ]);
+        ])->save();
 
         return $user;
     }
@@ -302,17 +284,6 @@ class User extends Authenticatable
             symbols: false,
             spaces: false
         );
-    }
-
-    public function getUser(int $id):array
-    {
-        $user = DB::table('user')
-            ->where('id', $id)
-            ->where('status', 0)
-            ->first();
-        $user = $user ? (array) $user : [];
-
-        return $user;
     }
 
     public function getUserDetail(int $id):array

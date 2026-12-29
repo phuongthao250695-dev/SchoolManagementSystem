@@ -5,7 +5,6 @@ namespace App\Http\Requests\Users;
 use App\Enums\TeacherStatus;
 use App\Enums\UserGender;
 use App\Enums\UserRole;
-use App\Enums\UserStatus;
 use App\Models\User;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -39,7 +38,6 @@ class UpdateUserRequest extends FormRequest
                 Rule::unique(User::class, 'email')->ignore($this->input('id')),
             ],
             'role' => ['required', Rule::enum(UserRole::class)],
-            'status' => ['required', Rule::enum(UserStatus::class)],
             'teacher_status' => ['sometimes', Rule::enum(TeacherStatus::class)], // sometimes có nghĩa là chỉ thực hiện validate khi field đó được gửi lên trong request.
             'employment_date' => ['required', 'date'],
             'date_of_birth' => ['nullable', 'date'],

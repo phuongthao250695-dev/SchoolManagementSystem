@@ -50,22 +50,6 @@
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
                             </div>
-                            <div class="col-12">
-                                <label for="status" class="form-label small fw-semibold text-body-secondary">
-                                    Status <span class="text-danger">*</span>
-                                </label>
-                                <select id="status" name="status" class="form-select @error('status') is-invalid @enderror">
-                                    @foreach (\App\Enums\UserStatus::cases() as $statusEnum)
-                                        <option value="{{ $statusEnum->value }}"
-                                            @selected((string) old('status', $status ?? '') === (string) $statusEnum->value)>
-                                            {{ $statusEnum->label() }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                                @error('status')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
                         </div>
                     </div>
                 </section>

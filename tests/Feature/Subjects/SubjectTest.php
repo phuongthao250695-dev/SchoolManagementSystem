@@ -48,10 +48,14 @@ class SubjectTest extends TestCase
 
     public function test_list_is_paginated(): void
     {
+        // Đủ 6 môn để có 2 trang (per_page = 5): Mathematics ở trang 1, Physics ở trang 2
+        foreach (range(1, 4) as $i) {
+            Subject::create(['code' => "MUS{$i}", 'name' => "Music {$i}"]);
+        }
         Subject::create(['code' => 'PHY', 'name' => 'Physics']);
 
         $this->actingAs($this->admin)
-            ->get(route('subjects', ['per_page' => 1, 'page' => 2]))
+            ->get(route('subjects', ['per_page' => 5, 'page' => 2]))
             ->assertOk()
             ->assertSee('Physics')
             ->assertDontSee('Mathematics');

@@ -24,7 +24,7 @@
         $perPageParam = config('pagination.per_page_param', 'per_page');
 
         // Danh sách lựa chọn per_page (luôn chứa giá trị hiện tại)
-        $perPageOptions = collect($perPageOptions ?? config('pagination.per_page_options', [1, 2, 5, 10, 20, 50, 100]))
+        $perPageOptions = collect($perPageOptions ?? config('pagination.per_page_options', [5, 10, 20, 50, 100]))
             ->push($paginator->perPage())
             ->map(fn ($value) => (int) $value)
             ->filter(fn ($value) => $value > 0)

@@ -11,7 +11,7 @@ return [
     'default_per_page' => 10,
 
     // Các giá trị per_page hợp lệ (whitelist) - hiển thị trong select "Items per page"
-    'per_page_options' => [1, 2, 5, 10, 20, 50, 100],
+    'per_page_options' => [5, 10, 20, 50, 100],
 
     // Tên query parameter của per_page trên URL
     'per_page_param' => 'per_page',
