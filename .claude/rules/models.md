@@ -49,6 +49,7 @@ Logic đọc/ghi viết thành **instance method** của Model. Controller gọi
 - **Chi tiết**: trả `array`, và `[]` nếu không tìm thấy (`getUserDetail()`).
 - **Ghi**: dùng Eloquent `Model::create([...])` / `$model->update([...])`. Kiểm tra enum bằng `tryFrom()` trước, trả về `false` nếu dữ liệu không hợp lệ hoặc không tìm thấy bản ghi. Controller biến `false` thành exception để rollback.
 - Danh sách user hiển thị cả active lẫn inactive (lọc qua ô Status). Chi tiết (`getUserDetail()`) chỉ lấy `u.status = 0` (active), nên user inactive không có nút Edit.
+- `Teacher::insert()` đặt `teacher_code = id` (ghi mã tạm rồi cập nhật), không dùng `max(id) + 1` để tránh trùng mã. Nơi gọi phải bọc transaction.
 
 ## Relationships
 
@@ -61,7 +62,3 @@ Logic đọc/ghi viết thành **instance method** của Model. Controller gọi
 ## Không có trong project (không tự thêm)
 
 Scope, Accessor/Mutator (`Attribute`), SoftDeletes, Model Events/Observer. Project chưa có chức năng xóa. Trạng thái `users.status` được dùng thay cho việc xóa bản ghi.
-
-## Ghi nhận lỗi khác (không tự sửa)
-
-- `Teacher::insert()` sinh `teacher_code = '00' . (max(id) + 1)` và truy cập `$params['date_of_birth']`... mà không có `?? null`.

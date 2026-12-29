@@ -8,6 +8,7 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class Teacher extends Model
 {
@@ -36,21 +37,24 @@ class Teacher extends Model
             return false;
         }
 
-        $maxId = Teacher::max('id');
-
         $teacher = Teacher::create([
             'user_id' => $user_id,
-            'teacher_code' => '00' . ($maxId + 1),
+            // Mã tạm vì cột bắt buộc có giá trị và unique, đổi thành id ngay bên dưới
+            'teacher_code' => Str::random(20),
             'full_name' => $user_name,
-            'date_of_birth' => $params['date_of_birth'],
-            'gender' => $params['gender'],
-            'address' => $params['address'],
-            'phone' => $params['phone'],
-            'employment_date' => $params['employment_date'],
+            'date_of_birth' => $params['date_of_birth'] ?? null,
+            'gender' => $params['gender'] ?? null,
+            'address' => $params['address'] ?? null,
+            'phone' => $params['phone'] ?? null,
+            'employment_date' => $params['employment_date'] ?? null,
             'resignation_date' => $params['resignation_date'] ?? null,
             'status' => TeacherStatus::tryFrom((int) ($params['teacher_status'] ?? 0))?->value ?? TeacherStatus::Working->value,
             'subjects' => $this->encodeSubjects($params['subjects'] ?? []),
         ]);
+
+        // teacher_code = id: database cấp id không trùng nên hai người thêm cùng lúc không trùng mã.
+        // Nơi gọi phải bọc transaction để mã tạm không lộ ra ngoài.
+        $teacher->update(['teacher_code' => (string) $teacher->id]);
 
         return $teacher;
     }
