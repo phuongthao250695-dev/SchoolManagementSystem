@@ -69,6 +69,48 @@ class StudentScores extends Model
     }
 
     /**
+     * Điểm của mọi student theo từng môn trong 1 semester của class (cùng điều kiện với getScoresBySubject()).
+     * Lấy bằng 1 query để không bị N+1 khi export. Kết quả: [student_id][subject_id] => điểm.
+     *
+     * @return array<int, array<int, array{total_score: float|null, details: array<string, array<int, float>>}>>
+     */
+    public function getScoresByClass(int $classId, int $semesterId): array
+    {
+        $rows = DB::table('teaching_assignments as ta')
+            ->join('student_scores as ss', function ($join) {
+                $join->on('ss.teaching_assignment_id', '=', 'ta.id')
+                    ->where('ss.del_flg', 0);
+            })
+            ->leftJoin('student_score_details as ssd', function ($join) {
+                $join->on('ssd.student_score_id', '=', 'ss.id')
+                    ->where('ssd.del_flg', 0);
+            })
+            ->select('ss.student_id', 'ta.subject_id', 'ss.total_score', 'ssd.score_type', 'ssd.score')
+            ->where('ta.class_id', $classId)
+            ->where('ta.semester_id', $semesterId)
+            ->where('ta.status', 0)
+            ->where('ta.del_flg', 0)
+            ->orderBy('ss.id')
+            ->orderBy('ssd.id')
+            ->get();
+
+        $scores = [];
+
+        foreach ($rows as $row) {
+            $scores[$row->student_id][$row->subject_id] ??= [
+                'total_score' => $row->total_score === null ? null : (float) $row->total_score,
+                'details' => [],
+            ];
+
+            if ($row->score_type !== null) {
+                $scores[$row->student_id][$row->subject_id]['details'][$row->score_type][] = (float) $row->score;
+            }
+        }
+
+        return $scores;
+    }
+
+    /**
      * Điểm của 1 student theo từng môn trong 1 semester của class (teaching_assignments.status = 0).
      * Mỗi môn 1 dòng, điểm cùng loại nối bằng ", " theo thứ tự nhập (môn chưa có điểm thì để null).
      * Gom nhóm bằng PHP để không phụ thuộc GROUP_CONCAT của từng loại database.

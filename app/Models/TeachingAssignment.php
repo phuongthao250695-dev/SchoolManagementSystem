@@ -251,6 +251,28 @@ class TeachingAssignment extends Model
     }
 
     /**
+     * Các môn học đang được phân công (status = 0, chưa xóa) của 1 class trong 1 học kỳ, mỗi môn 1 dòng.
+     * Dùng để tạo cột môn học khi export điểm.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function getSubjectsByClassAndSemester(int $classId, int $semesterId): array
+    {
+        return DB::table('teaching_assignments as ta')
+            ->join('subjects as su', 'su.id', '=', 'ta.subject_id')
+            ->select('su.id', 'su.name')
+            ->distinct()
+            ->where('ta.class_id', $classId)
+            ->where('ta.semester_id', $semesterId)
+            ->where('ta.status', 0)
+            ->where('ta.del_flg', 0)
+            ->orderBy('su.id')
+            ->get()
+            ->map(fn ($item) => (array) $item)
+            ->all();
+    }
+
+    /**
      * Class đã có phân công môn học này trong học kỳ chưa (bản ghi chưa xóa).
      */
     public function existsSubjectInClass(int $classId, int $semesterId, int $subjectId): bool

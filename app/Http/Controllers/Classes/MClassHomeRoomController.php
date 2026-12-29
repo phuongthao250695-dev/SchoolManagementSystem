@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Classes;
 
 use App\Enums\TeacherStatus;
+use App\Exports\StudentScoreExport;
 use App\Http\Controllers\Controller;
 use App\Models\MClass;
 use App\Models\Semester;
@@ -14,6 +15,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Throwable;
 
 class MClassHomeRoomController extends Controller
@@ -119,6 +121,35 @@ class MClassHomeRoomController extends Controller
         } catch (Throwable $e) {
             report($e);
             Log::error('Load homeroom student information failed', ['student_id' => $request->input('student_id')]);
+
+            return response()->json(['success' => false, 'message' => __('custom.error_processing')], 500);
+        }
+    }
+
+    /**
+     * Export Excel students và điểm của lớp chủ nhiệm trong semester được chọn (AJAX, trả file).
+     * Class luôn lấy theo user đang đăng nhập, không nhận class id từ request.
+     */
+    public function export(Request $request): BinaryFileResponse|JsonResponse
+    {
+        $request->validate([
+            'semester_id' => 'required|integer',
+        ]);
+
+        try {
+            $class = $this->getHomeroomClass((int) $request->user()->id);
+            $export = $class === []
+                ? null
+                : StudentScoreExport::make((int) $class['id'], (int) $request->input('semester_id'));
+
+            if ($export === null) {
+                return response()->json(['success' => false, 'message' => 'Data not found.'], 404);
+            }
+
+            return $export->download();
+        } catch (Throwable $e) {
+            report($e);
+            Log::error('Export homeroom student scores failed', ['semester_id' => $request->input('semester_id')]);
 
             return response()->json(['success' => false, 'message' => __('custom.error_processing')], 500);
         }

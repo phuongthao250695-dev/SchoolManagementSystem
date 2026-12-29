@@ -118,6 +118,7 @@ Route::middleware('auth')->group(function () {
             // Lớp đang chủ nhiệm (menu Class của role user)
             Route::any('homeroom-class', [MClassHomeRoomController::class, 'index'])->name('homeroom-class');
             Route::post('homeroom-class/scores', [MClassHomeRoomController::class, 'scores'])->name('homeroom-class/scores');
+            Route::post('homeroom-class/export', [MClassHomeRoomController::class, 'export'])->name('homeroom-class/export');
             Route::post('student_information', [MClassHomeRoomController::class, 'studentInformation'])->name('student_information');
             Route::any('teaching-assignments-user', [TeachingAssignmentController::class, 'indexUser'])->name('teaching-assignments-user');
             Route::post('teaching-assignments-user/search', [TeachingAssignmentController::class, 'searchUser'])->name('teaching-assignments-user/search');

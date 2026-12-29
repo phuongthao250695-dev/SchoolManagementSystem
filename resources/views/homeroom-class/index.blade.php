@@ -65,11 +65,14 @@
 
         {{-- ===== Khu vực 3: danh sách students của class ===== --}}
         <section class="card panel-card mb-4">
-            <div class="card-header panel-header">
+            <div class="card-header panel-header d-flex align-items-center justify-content-between gap-2">
                 <h3 class="panel-title mb-0">
                     Students List
                     <span class="badge rounded-pill status-badge status-closed ms-1">{{ count($students) }}</span>
                 </h3>
+                <button type="button" id="btnExportScores" class="btn btn-sm btn-outline-success" @disabled($selectedSemesterId === null)>
+                    <i class="bi bi-file-earmark-excel me-1"></i>Export
+                </button>
             </div>
             <div class="table-responsive class-student-list">
                 <table class="table table-hover align-middle mb-0 dashboard-table">
@@ -177,6 +180,50 @@
             $content.toggleClass('d-none', !willShow);
             $(this).attr('aria-expanded', willShow);
             $(this).find('.js-toggle-arrow').toggleClass('bi-chevron-down', willShow).toggleClass('bi-chevron-right', !willShow);
+        });
+
+        // Export: tải file Excel theo semester đang chọn, không reload trang
+        $('#btnExportScores').on('click', function () {
+            const $button = $(this);
+
+            $.ajax({
+                url: "{{ route('homeroom-class/export') }}",
+                type: 'POST',
+                data: {
+                    _token: $('meta[name="csrf-token"]').attr('content'),
+                    semester_id: $('#semester_id').val()
+                },
+                xhrFields: { responseType: 'blob' },
+                beforeSend: function () {
+                    $button.prop('disabled', true);
+                },
+                success: function (blob, status, xhr) {
+                    // Tên file lấy từ header Content-Disposition do server trả về
+                    const match = /filename="?([^";]+)"?/.exec(xhr.getResponseHeader('Content-Disposition') || '');
+                    const url = URL.createObjectURL(blob);
+                    const link = document.createElement('a');
+
+                    link.href = url;
+                    link.download = match ? match[1] : 'student-scores.xlsx';
+                    document.body.appendChild(link);
+                    link.click();
+                    link.remove();
+                    URL.revokeObjectURL(url);
+                },
+                error: function (xhr) {
+                    // Response lỗi cũng là blob nên chọn message theo HTTP status
+                    let message = 'An error occurred while exporting the file. Please try again.';
+                    if (xhr.status === 419) {
+                        message = 'Your session has expired. Please refresh the page.';
+                    } else if (xhr.status === 404) {
+                        message = 'Data not found.';
+                    }
+                    window.MessagePopup.open({ title: 'Notice', message: message });
+                },
+                complete: function () {
+                    $button.prop('disabled', false);
+                }
+            });
         });
 
         // ================= Popup thông tin student =================
