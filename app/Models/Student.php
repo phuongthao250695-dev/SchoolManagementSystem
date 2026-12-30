@@ -26,7 +26,7 @@ class Student extends Model
     ];
 
     /**
-     * Thêm mới student, tự sinh student_code. Trả về false nếu không tìm thấy class.
+     * Thêm mới student, tự sinh student_code và mở lịch sử class. Trả về false nếu không tìm thấy class.
      * Phải gọi trong DB transaction: dòng class bị khóa để 2 request cùng class không sinh trùng mã.
      *
      * @param  array<string, mixed>  $params
@@ -40,7 +40,7 @@ class Student extends Model
             return false;
         }
 
-        return Student::create([
+        $student = Student::create([
             'student_code' => $this->generateStudentCode($class),
             'full_name' => $params['full_name'],
             'date_of_birth' => $params['date_of_birth'] ?? null,
@@ -51,6 +51,10 @@ class Student extends Model
             'parent_email' => $params['parent_email'] ?? null,
             'class_id' => $class->id,
         ]);
+
+        (new StudentClassHistories)->startHistory($student->id, $class);
+
+        return $student;
     }
 
     /**
@@ -85,15 +89,16 @@ class Student extends Model
     }
 
     /**
-     * Cập nhật student. Đổi class thì sinh lại student_code theo class mới.
+     * Cập nhật student. Đổi class thì sinh lại student_code theo class mới và ghi lịch sử class.
      * Trả về false nếu không tìm thấy student hoặc class, hoặc student đã bị xóa.
      * Phải gọi trong DB transaction (khóa dòng class như insert()).
+     * Khóa cả dòng student để 2 request đổi class cùng lúc không tạo ra 2 dòng lịch sử đang mở.
      *
      * @param  array<string, mixed>  $params
      */
     public function updateStudent(int $id, array $params = []): Student|false
     {
-        $student = Student::find($id);
+        $student = Student::query()->lockForUpdate()->find($id);
         $class = MClass::query()->where('del_flg', 0)->lockForUpdate()->find((int) ($params['class_id'] ?? 0));
 
         if ($student === null || $student->del_flg || $class === null) {
@@ -111,12 +116,20 @@ class Student extends Model
             'class_id' => $class->id,
         ];
 
-        // Giữ nguyên class thì giữ nguyên mã
-        if ((int) $student->class_id !== $class->id) {
+        // Giữ nguyên class thì giữ nguyên mã và không đụng đến lịch sử class
+        $classChanged = (int) $student->class_id !== $class->id;
+
+        if ($classChanged) {
             $data['student_code'] = $this->generateStudentCode($class);
         }
 
         $student->update($data);
+
+        if ($classChanged) {
+            $history = new StudentClassHistories;
+            $history->closeCurrentHistory($student->id);
+            $history->startHistory($student->id, $class);
+        }
 
         return $student;
     }

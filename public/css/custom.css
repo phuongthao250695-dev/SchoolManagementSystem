@@ -274,6 +274,22 @@
     min-width: 14rem;
 }
 
+/* Danh sách student: cột Student Code co theo nội dung, chừa chỗ cho Full Name và Address */
+.dashboard-table .table-col-student-code {
+    width: 1%;
+    white-space: nowrap;
+}
+
+.dashboard-table .table-col-student-name {
+    width: 16rem;
+    min-width: 16rem;
+}
+
+.dashboard-table .table-col-student-address {
+    width: 22rem;
+    min-width: 22rem;
+}
+
 /* Tiêu đề cột có sort (components/common/sortable-th) - giữ nguyên font/màu của thead */
 .table-sort-link {
     display: inline-flex;

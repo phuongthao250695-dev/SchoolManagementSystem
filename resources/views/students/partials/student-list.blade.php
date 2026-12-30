@@ -2,10 +2,10 @@
     <table class="table table-hover align-middle mb-0 dashboard-table">
         <thead>
             <tr>
-                @include('components.common.sortable-th', ['paginator' => $students, 'field' => 'student_code', 'label' => 'Student Code', 'class' => 'table-col-name'])
-                @include('components.common.sortable-th', ['paginator' => $students, 'field' => 'full_name', 'label' => 'Full Name'])
+                @include('components.common.sortable-th', ['paginator' => $students, 'field' => 'student_code', 'label' => 'Student Code', 'class' => 'table-col-student-code'])
+                @include('components.common.sortable-th', ['paginator' => $students, 'field' => 'full_name', 'label' => 'Full Name', 'class' => 'table-col-student-name'])
                 <th scope="col">Gender</th>
-                @include('components.common.sortable-th', ['paginator' => $students, 'field' => 'address', 'label' => 'Address'])
+                @include('components.common.sortable-th', ['paginator' => $students, 'field' => 'address', 'label' => 'Address', 'class' => 'table-col-student-address'])
                 @include('components.common.sortable-th', ['paginator' => $students, 'field' => 'class_name', 'label' => 'Class Name'])
                 @include('components.common.sortable-th', ['paginator' => $students, 'field' => 'class_code', 'label' => 'Class Code'])
                 @include('components.common.sortable-th', ['paginator' => $students, 'field' => 'school_year', 'label' => 'School Year'])
