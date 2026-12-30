@@ -128,6 +128,18 @@ class Student extends Model
     }
 
     /**
+     * Khóa dòng student đang active trước khi thêm trạng thái. Phải gọi trong DB transaction.
+     * Trả về false nếu không tìm thấy hoặc student đã inactive.
+     */
+    public function lockActiveStudent(int $id): bool
+    {
+        return Student::where('id', $id)
+            ->where('status', StudentStatus::Active->value)
+            ->lockForUpdate()
+            ->first() !== null;
+    }
+
+    /**
      * Chuyển student sang inactive (thôi học, chuyển trường, tốt nghiệp).
      */
     public function inactivateStudent(int $id): void
@@ -252,6 +264,7 @@ class Student extends Model
                 's.gender',
                 's.address',
                 's.class_id',
+                's.status',
                 'c.class_name',
                 'c.class_code',
                 'c.school_year',
@@ -276,6 +289,11 @@ class Student extends Model
 
         if (isset($params['class_id']) && filter_var($params['class_id'], FILTER_VALIDATE_INT) !== false) {
             $query->where('s.class_id', (int) $params['class_id']);
+        }
+
+        // Chỉ lọc khi chọn đúng 1 giá trị của StudentStatus, để trống là lấy toàn bộ
+        if (isset($params['status']) && in_array($params['status'], ['0', '1'], true)) {
+            $query->where('s.status', (int) $params['status']);
         }
 
         return $query;

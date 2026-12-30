@@ -4,6 +4,33 @@
 
 @section('content')
 
+    @if ($isInactive)
+        {{-- Student inactive: chỉ hiển thị text --}}
+        <section class="card panel-card">
+            <div class="card-header panel-header">
+                <h3 class="panel-title mb-0"><i class="bi bi-person-vcard me-2"></i>Student Information</h3>
+            </div>
+            <div class="card-body px-4 py-3">
+                @include('homeroom-class.partials.student-information', ['student' => $student])
+                <div class="row g-3 mt-0">
+                    <div class="col-12 col-md-6">
+                        <span class="small fw-semibold text-body-secondary">Class:</span>
+                        <span class="text-break">{{ $currentClass['text'] ?? '—' }}</span>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <span class="small fw-semibold text-body-secondary">Status:</span>
+                        <span>{{ \App\Enums\StudentStatus::Inactive->label() }}</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="d-flex justify-content-end mt-4">
+            <a href="{{ route('students', $listQuery) }}" class="btn btn-outline-secondary">
+                <i class="bi bi-x-lg me-1"></i>Cancel
+            </a>
+        </div>
+    @else
     <form id="studentEditForm" method="POST" action="{{ route('students/update') }}" novalidate
           data-student-name="{{ $full_name }}"
           data-class-id="{{ $class_id }}"
@@ -131,12 +158,18 @@
             </button>
         </div>
     </form>
+    @endif
 
-    @include('students.partials.add-status-popup')
+    @include('students.partials.history-lists')
 
-    @include('components.common.confirm-popup')
+    @unless ($isInactive)
+        @include('students.partials.add-status-popup')
+
+        @include('components.common.confirm-popup')
+    @endunless
 @endsection
 
+@unless ($isInactive)
 @push('scripts')
 <script>
     $(function () {
@@ -172,3 +205,4 @@
     });
 </script>
 @endpush
+@endunless

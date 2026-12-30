@@ -729,3 +729,16 @@ body.teacher-popup-open {
 .student-status-popup .assignment-popup-body {
     overflow-y: auto;
 }
+
+/* Danh sách lịch sử ở students/edit: cuộn dọc khi nhiều dòng, giữ header */
+.student-history-list {
+    max-height: 20rem;
+    overflow-y: auto;
+}
+
+.student-history-list thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background-color: #ffffff;
+}

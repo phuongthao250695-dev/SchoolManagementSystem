@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 
 class StudentStatusHistories extends Model
 {
@@ -22,6 +23,23 @@ class StudentStatusHistories extends Model
         'approved_by',
         'approved_at',
     ];
+
+    /**
+     * Lịch sử trạng thái của 1 student (cũ trước) kèm tên người duyệt: không phân trang, không sort.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function getHistoriesByStudent(int $studentId): array
+    {
+        return DB::table('student_status_histories as h')
+            ->leftJoin('users as u', 'u.id', '=', 'h.approved_by')
+            ->select('h.type', 'h.start_date', 'h.end_date', 'h.reason', 'h.note', 'u.name as approved_by_name', 'h.approved_at')
+            ->where('h.student_id', $studentId)
+            ->orderBy('h.id')
+            ->get()
+            ->map(fn ($item) => (array) $item)
+            ->all();
+    }
 
     /**
      * Thêm 1 dòng lịch sử trạng thái của student.

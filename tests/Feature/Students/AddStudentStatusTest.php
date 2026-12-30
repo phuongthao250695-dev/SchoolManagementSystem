@@ -64,9 +64,11 @@ class AddStudentStatusTest extends TestCase
     public function test_other_types_start_today_without_end_date(): void
     {
         foreach (['suspended', 'withdrawn', 'transferred', 'graduated'] as $type) {
+            $student = Student::create(['student_code' => $type, 'full_name' => 'Student']);
+
             // Ngày gửi kèm bị bỏ qua
             $this->actingAs($this->admin)
-                ->post(route('students/add-status'), $this->payload(['type' => $type, 'start_date' => '2020-01-01', 'end_date' => '2020-01-02']))
+                ->post(route('students/add-status'), $this->payload(['student_id' => $student->id, 'type' => $type, 'start_date' => '2020-01-01', 'end_date' => '2020-01-02']))
                 ->assertSessionHasNoErrors();
 
             $this->assertDatabaseHas('student_status_histories', ['type' => $type, 'start_date' => '2026-10-15', 'end_date' => null]);
@@ -101,6 +103,21 @@ class AddStudentStatusTest extends TestCase
             $this->assertSame($isLeaving ? 1 : 0, (int) $student->fresh()->status, $type);
             $this->assertSame($isLeaving ? '2026-10-15' : null, $history->fresh()->end_date, $type);
         }
+    }
+
+    public function test_status_cannot_be_added_to_an_inactive_student(): void
+    {
+        // Request gửi từ tab mở trước khi student chuyển inactive
+        $this->actingAs($this->admin)->post(route('students/add-status'), $this->payload(['type' => 'withdrawn']));
+
+        foreach (['suspended', 'graduated'] as $type) {
+            $this->actingAs($this->admin)
+                ->post(route('students/add-status'), $this->payload(['type' => $type, 'per_page' => 20]))
+                ->assertRedirect(route('students/edit', ['id' => $this->student->id, 'per_page' => 20]))
+                ->assertSessionHas('error', 'Unable to add status to an inactive student.');
+        }
+
+        $this->assertDatabaseCount('student_status_histories', 1);
     }
 
     public function test_invalid_input_is_rejected_and_reopens_the_popup(): void

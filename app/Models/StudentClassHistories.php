@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 
 class StudentClassHistories extends Model
 {
@@ -13,6 +14,23 @@ class StudentClassHistories extends Model
         'end_date',
         'school_year',
     ];
+
+    /**
+     * Lịch sử class của 1 student (cũ trước), màn hình students/edit: không phân trang, không sort.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function getHistoriesByStudent(int $studentId): array
+    {
+        return DB::table('student_class_histories as h')
+            ->leftJoin('m_classes as c', 'c.id', '=', 'h.class_id')
+            ->select('h.class_id', 'c.class_name', 'h.start_date', 'h.end_date', 'h.school_year')
+            ->where('h.student_id', $studentId)
+            ->orderBy('h.id')
+            ->get()
+            ->map(fn ($item) => (array) $item)
+            ->all();
+    }
 
     /**
      * Mở dòng lịch sử mới: student bắt đầu học class từ hôm nay.

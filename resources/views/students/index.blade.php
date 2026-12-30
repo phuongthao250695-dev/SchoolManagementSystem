@@ -48,6 +48,15 @@
                             'searchPlaceholder' => 'Enter class name or code',
                         ])
                     </div>
+                    <div class="col-12 col-md-6 col-xl-4">
+                        <label for="search_status" class="form-label small fw-semibold text-body-secondary">Status</label>
+                        <select id="search_status" name="status" class="form-select">
+                            <option value="">-- All status --</option>
+                            @foreach (\App\Enums\StudentStatus::cases() as $statusEnum)
+                                <option value="{{ $statusEnum->value }}" @selected((string) old('status', $search['status'] ?? '') === (string) $statusEnum->value)>{{ $statusEnum->label() }}</option>
+                            @endforeach
+                        </select>
+                    </div>
                 </div>
 
                 <div class="d-flex flex-wrap justify-content-end gap-2 mt-4">

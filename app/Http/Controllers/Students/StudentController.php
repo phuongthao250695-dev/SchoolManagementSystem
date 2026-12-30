@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Students;
 
+use App\Enums\StudentStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Students\CreateStudentRequest;
 use App\Http\Requests\Students\CreateStudentStatusRequest;
@@ -174,6 +175,11 @@ class StudentController extends Controller
 
         return view('students.edit', $student + [
             'listQuery' => $listQuery,
+            // Student inactive chỉ xem thông tin, không sửa và không thêm trạng thái
+            'isInactive' => (int) $student['status'] === StudentStatus::Inactive->value,
+            'student' => $student,
+            'classHistories' => (new StudentClassHistories)->getHistoriesByStudent((int) $student['id']),
+            'statusHistories' => (new StudentStatusHistories)->getHistoriesByStudent((int) $student['id']),
             'currentClass' => $currentClass,
             // Select chỉ nhận class chưa xóa
             'selectedClass' => $mClass->getClassOption((int) old('class_id', $student['class_id'])),
@@ -229,10 +235,13 @@ class StudentController extends Controller
         $params = $request->validated();
         $redirect = redirect()->route('students/edit', ['id' => $params['student_id']] + $this->listQuery($request));
 
-        // Lịch sử status, students.status và lịch sử class phải cùng thành công hoặc cùng rollback
         DB::beginTransaction();
 
         try {
+            if (! $this->student->lockActiveStudent((int) $params['student_id'])) {
+                throw new InvalidArgumentException('Unable to add status to an inactive student.');
+            }
+
             $history = (new StudentStatusHistories)->addStatus($params, (int) $request->user()->id);
 
             if (in_array($history->type, StudentStatusHistories::LEAVING_TYPES, true)) {
@@ -249,6 +258,11 @@ class StudentController extends Controller
             ]);
 
             return $redirect->with('status', 'Student status added successfully.');
+        } catch (InvalidArgumentException $e) {
+            DB::rollBack();
+            report($e);
+
+            return $redirect->with('error', $e->getMessage());
         } catch (Throwable $e) {
             DB::rollBack();
             report($e);

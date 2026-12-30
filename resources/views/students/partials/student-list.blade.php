@@ -9,12 +9,13 @@
                 @include('components.common.sortable-th', ['paginator' => $students, 'field' => 'class_name', 'label' => 'Class Name'])
                 @include('components.common.sortable-th', ['paginator' => $students, 'field' => 'class_code', 'label' => 'Class Code'])
                 @include('components.common.sortable-th', ['paginator' => $students, 'field' => 'school_year', 'label' => 'School Year'])
+                <th scope="col">Status</th>
                 <th scope="col" class="text-center">Edit</th>
             </tr>
         </thead>
         <tbody>
             @forelse ($students as $student)
-                <tr>
+                <tr @class(['table-secondary' => (int) $student['status'] === \App\Enums\StudentStatus::Inactive->value])>
                     <td class="fw-semibold">{{ $student['student_code'] }}</td>
                     <td>{{ $student['full_name'] }}</td>
                     <td>{{ \App\Enums\StudentGender::tryFrom((string) $student['gender'])?->label() ?? '—' }}</td>
@@ -22,6 +23,7 @@
                     <td>{{ $student['class_name'] ?? '—' }}</td>
                     <td>{{ $student['class_code'] ?? '—' }}</td>
                     <td>{{ $student['school_year'] ?? '—' }}</td>
+                    <td>{{ \App\Enums\StudentStatus::tryFrom((int) $student['status'])?->label() ?? '—' }}</td>
                     <td class="text-center">
                         <form action="{{ route('students/edit') }}" method="POST" class="d-inline">
                             @csrf
@@ -41,7 +43,7 @@
                 </tr>
             @empty
                 <tr>
-                    <td colspan="8" class="text-center text-body-secondary py-5">
+                    <td colspan="9" class="text-center text-body-secondary py-5">
                         No students found.
                     </td>
                 </tr>

@@ -4,6 +4,7 @@ namespace Tests\Feature\Students;
 
 use App\Models\MClass;
 use App\Models\Student;
+use App\Models\StudentClassHistories;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -133,7 +134,8 @@ class EditStudentTest extends TestCase
         $third = $this->createStudent($this->class);
         $this->assertSame("CL{$this->class->id}-10A1-3", $third->student_code);
 
-        // Xóa hẳn khỏi database
+        // Xóa hẳn khỏi database, phải xóa lịch sử class trước (khóa ngoại restrictOnDelete)
+        StudentClassHistories::where('student_id', $third->id)->delete();
         $third->delete();
 
         $this->assertSame("CL{$this->class->id}-10A1-4", $this->createStudent($this->class)->student_code);
