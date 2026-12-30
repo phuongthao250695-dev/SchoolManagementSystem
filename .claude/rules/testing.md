@@ -27,10 +27,12 @@ paths:
 - Assert hay dùng: `assertRedirect(route(...))`, `assertSessionHasErrors('email')`, `assertAuthenticated()`, `assertGuest()`, `assertDatabaseHas(...)`.
 - Fake/spy: `Mail::fake()`, `Mail::assertSent(WelcomeMail::class, 1)`, `Log::spy()`, `Mail::shouldReceive('to')->andThrow(...)`.
 
-## Trạng thái nền (chạy ngày 2026-12-21)
+## Trạng thái nền (chạy ngày 2026-12-30)
 
-45 test: **45 pass, 0 fail**.
+170 test: **161 pass, 9 skip, 0 fail**.
+
+- `RegisterTest` bị skip vì route `register` đang tắt.
 
 - Sau khi sửa code: chạy test của module liên quan và so sánh với trạng thái trên. Báo cáo rõ test nào fail.
 - Không sửa hoặc xóa test cũ để "cho pass" khi chưa được yêu cầu.
-- Module Users chưa có test. Khi người dùng yêu cầu viết test thì đặt trong `tests/Feature/Users/`.
+- Test của module Users đặt trong `tests/Feature/Users/`.

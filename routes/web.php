@@ -21,11 +21,12 @@ Route::view('/', 'welcome')->name('home');
 |--------------------------------------------------------------------------
 | Guest routes - chỉ dành cho người CHƯA đăng nhập
 |--------------------------------------------------------------------------
-| User đã đăng nhập mà vào /login hoặc /register sẽ bị chuyển về dashboard.
+| User đã đăng nhập mà vào /login sẽ bị chuyển về dashboard.
 */
 Route::middleware('guest')->group(function () {
-    Route::get('register', [RegisterController::class, 'create'])->name('register');
-    Route::post('register', [RegisterController::class, 'store']);
+    // Tạm tắt chức năng đăng ký, bỏ comment 2 dòng dưới nếu cần mở lại
+    // Route::get('register', [RegisterController::class, 'create'])->name('register');
+    // Route::post('register', [RegisterController::class, 'store']);
 
     Route::get('login', [LoginController::class, 'create'])->name('login');
     Route::post('login', [LoginController::class, 'store']); // trước khi submit login middleware check xem user đă đăng nhập chưa nếu chưa thì thực hiện function store (login), nếu đã đăng nhập rồi thì chuyển về dashboard.

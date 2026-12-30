@@ -10,7 +10,7 @@ File: `routes/web.php` (toàn bộ route web) và `routes/console.php` (chỉ c�
 ## Nhóm middleware
 
 ```php
-Route::middleware('guest')->group(...);            // login, register
+Route::middleware('guest')->group(...);            // login (register đang comment)
 Route::middleware('auth')->group(function () {
     // logout, dashboard
     Route::middleware('role:admin')->group(...);   // các module quản trị (users)

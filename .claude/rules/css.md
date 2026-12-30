@@ -8,7 +8,7 @@ paths:
 
 ## Quy tắc bắt buộc (yêu cầu của người dùng)
 
-1. CSS custom **phải** được viết trong `public/css/custom.css` (file đã tồn tại, load trong `layouts/admin.blade.php` và `layouts/app.blade.php`).
+1. CSS custom **phải** được viết trong `public/css/custom.css` (file đã tồn tại, load trong `layouts/admin.blade.php` và `layouts/app.blade.php`). Ngoại lệ: trang `/login` dùng file riêng `public/css/login.css` (theo yêu cầu người dùng).
 2. Đọc file này trước khi thêm CSS, để kiểm tra class có sẵn và cách viết hiện tại.
 3. Tái sử dụng class có sẵn: Bootstrap 5 utility trước, sau đó đến class trong `custom.css`.
 4. **Không** viết CSS inline (`style="..."`) trong HTML hoặc Blade.

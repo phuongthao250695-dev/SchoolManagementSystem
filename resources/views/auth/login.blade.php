@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.login')
 
 @section('title', 'Login')
 
@@ -31,7 +31,5 @@
 
             <button class="btn" type="submit">Log in</button>
         </form>
-
-        <p class="muted">No account yet? <a href="{{ route('register') }}">Register</a></p>
     </div>
 @endsection

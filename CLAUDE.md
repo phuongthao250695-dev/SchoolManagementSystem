@@ -59,7 +59,7 @@ Boost replaces these bootstrap instructions with guidelines tailored to the appl
 - Laravel **v13.46.0**, PHP `^8.5`. Code dùng `array_any()`, `#[\Override]`, typed const, attribute `#[Fillable]` / `#[Hidden]`.
 - Database: SQLite mặc định. Test dùng SQLite `:memory:`. Session, cache và queue dùng driver `database`.
 - Giao diện admin: Bootstrap **5.3.3 (chỉ CSS, không load Bootstrap JS)**, Bootstrap Icons, jQuery 3.7.1, bootstrap-datepicker. Tất cả qua CDN trong `layouts/admin.blade.php`.
-- CSS: `public/css/custom.css` (cộng `pagination.css`). JS: jQuery inline trong `@push('scripts')` và `public/js/pagination.js`.
+- CSS: `public/css/custom.css` (cộng `pagination.css`; trang `/login` dùng `login.css`). JS: jQuery inline trong `@push('scripts')` và `public/js/pagination.js`.
 - Vite 8 và Tailwind 4 có cấu hình nhưng chỉ `welcome.blade.php` dùng. Layout admin/auth **không** dùng Vite.
 - Test: PHPUnit 12 (không dùng Pest). Code style: Laravel Pint.
 
@@ -84,7 +84,7 @@ routes/web.php → middleware (guest | auth | auth + role:admin) → FormRequest
    ├─ Module Auth : Controller → AuthService → Eloquent User
    └─ Module Users: Controller → instance method của Model (Query Builder, trả array | Model | false)
                     DB transaction đặt ở Controller
-   → Blade (layouts.admin / layouts.app) hoặc JSON (AJAX trả HTML partial)
+   → Blade (layouts.admin / layouts.login) hoặc JSON (AJAX trả HTML partial)
 ```
 
 - Controller tạo dependency bằng `new` trong `__construct()`, không dùng constructor injection.
@@ -185,7 +185,7 @@ Rule có `paths` được **tự nạp khi đọc file khớp glob**. Khi **tạ
 | [authentication-authorization.md](.claude/rules/authentication-authorization.md) | Login/register, rate limit, `role`, khi thiếu quyền | Auth controllers/requests, `AuthService`, middleware, `bootstrap/app.php`, `views/auth/**` |
 | [database.md](.claude/rules/database.md) | Migration, schema, seeder, factory | `database/**` |
 | [blade-views.md](.claude/rules/blade-views.md) | Layout, component, partial, màn hình list/form | `resources/views/**/*.blade.php` |
-| [css.md](.claude/rules/css.md) | CSS chỉ viết trong `public/css/custom.css`, cấm inline/`<style>` | `public/css/**`, Blade |
+| [css.md](.claude/rules/css.md) | CSS viết trong `public/css/custom.css` (riêng `/login`: `login.css`), cấm inline/`<style>` | `public/css/**`, Blade |
 | [javascript.md](.claude/rules/javascript.md) | jQuery, AJAX, datepicker | `public/js/**`, `resources/js/**`, Blade |
 | [testing.md](.claude/rules/testing.md) | PHPUnit Feature test, trạng thái test | `tests/**`, `phpunit.xml` |
 

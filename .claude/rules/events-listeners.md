@@ -67,4 +67,4 @@ try {
 
 - `Mail::fake()` + `Mail::assertSent(WelcomeMail::class, 1)`.
 - Giả lập lỗi SMTP: `Mail::shouldReceive('to')->andThrow(...)`, rồi kiểm tra log bằng `Log::spy()` + `Log::shouldHaveReceived('error')`.
-- Mẫu: `tests/Feature/Auth/RegisterTest.php`.
+- Mẫu: `tests/Feature/Auth/RegisterTest.php` (đang skip vì route `register` tắt).

@@ -1,0 +1,176 @@
+/* =========================================================
+   Login - School Management System
+   CSS riêng cho layouts/login.blade.php
+   ========================================================= */
+
+:root {
+    --login-primary: #3d5af1;
+    --login-primary-hover: #2f48d1;
+    --login-dark: #14213d;
+    --login-body-bg: #f4f6fb;
+    --login-radius: 0.75rem;
+    --login-shadow: 0 8px 20px rgba(20, 33, 61, 0.1);
+}
+
+/* ---------------------------------------------------------
+   Layout chung
+   --------------------------------------------------------- */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+.login-body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    margin: 0;
+    padding: 1.5rem 1rem;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: #212529;
+    background-color: var(--login-body-bg);
+    /* Dải màu navy phía trên, đồng bộ với sidebar của trang admin */
+    background-image: linear-gradient(var(--login-dark), var(--login-dark));
+    background-repeat: no-repeat;
+    background-size: 100% 40vh;
+}
+
+.login-main {
+    width: 100%;
+    max-width: 26rem;
+}
+
+/* ---------------------------------------------------------
+   Brand
+   --------------------------------------------------------- */
+.login-brand {
+    margin-bottom: 1.5rem;
+    text-align: center;
+    color: #ffffff;
+}
+
+.login-brand-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    font-size: 1.75rem;
+    border-radius: 0.85rem;
+    background-color: var(--login-primary);
+}
+
+.login-brand-text {
+    margin: 0.75rem 0 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
+/* ---------------------------------------------------------
+   Card + Form
+   --------------------------------------------------------- */
+.login-main .card {
+    padding: 2rem;
+    background-color: #ffffff;
+    border-radius: var(--login-radius);
+    box-shadow: var(--login-shadow);
+}
+
+.login-main h1 {
+    margin: 0 0 0.5rem;
+    font-size: 1.4rem;
+    text-align: center;
+    color: var(--login-dark);
+}
+
+.login-main label {
+    display: block;
+    margin: 1rem 0 0.35rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #4b5563;
+}
+
+.login-main input[type="email"],
+.login-main input[type="password"] {
+    width: 100%;
+    padding: 0.6rem 0.75rem;
+    font: inherit;
+    border: 1px solid #dee2e6;
+    border-radius: 0.5rem;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.login-main input[type="email"]:focus,
+.login-main input[type="password"]:focus {
+    border-color: var(--login-primary);
+    outline: 0;
+    box-shadow: 0 0 0 0.2rem rgba(61, 90, 241, 0.25);
+}
+
+.login-main input[type="checkbox"] {
+    margin: 0 0.35rem 0 0;
+    vertical-align: middle;
+    accent-color: var(--login-primary);
+}
+
+/* Lỗi validate - giữ viền đỏ cả khi ô đang focus (ô email được autofocus) */
+.login-main input.is-invalid,
+.login-main input.is-invalid:focus {
+    border-color: #dc2626;
+}
+
+.login-main .error {
+    margin-top: 0.25rem;
+    font-size: 0.85rem;
+    color: #dc2626;
+}
+
+.login-main .btn {
+    width: 100%;
+    margin-top: 1.25rem;
+    padding: 0.7rem;
+    font: inherit;
+    font-weight: 600;
+    color: #ffffff;
+    background-color: var(--login-primary);
+    border: 0;
+    border-radius: 0.5rem;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.login-main .btn:hover,
+.login-main .btn:focus-visible {
+    background-color: var(--login-primary-hover);
+}
+
+/* ---------------------------------------------------------
+   Thông báo + Footer
+   --------------------------------------------------------- */
+.login-alert {
+    padding: 0.75rem 1rem;
+    margin-bottom: 1rem;
+    font-size: 0.9rem;
+    color: #15803d;
+    background-color: #dcfce7;
+    border-radius: 0.5rem;
+}
+
+.login-footer {
+    margin-top: 1.5rem;
+    font-size: 0.8rem;
+    text-align: center;
+    color: #6b7280;
+}
+
+/* ---------------------------------------------------------
+   Responsive
+   --------------------------------------------------------- */
+@media (max-width: 575.98px) {
+    .login-main .card {
+        padding: 1.5rem 1.25rem;
+    }
+}

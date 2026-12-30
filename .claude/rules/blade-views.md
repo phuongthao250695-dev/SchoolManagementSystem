@@ -18,7 +18,8 @@ paths:
 | Layout | Dùng cho | Đặc điểm |
 |---|---|---|
 | `layouts/admin.blade.php` | Mọi trang sau khi đăng nhập (dashboard, users) | Bootstrap CSS, Bootstrap Icons, jQuery, datepicker (CDN). Tự include sidebar/header. **Tự hiển thị flash `status` và `error`**. Có `@stack('styles')`, `@stack('scripts')` |
-| `layouts/app.blade.php` | Trang khách: login, register | CSS viết trong `<style>` (code cũ, xem `css.md`) |
+| `layouts/login.blade.php` | Chỉ trang `/login` | CSS riêng `public/css/login.css`, Bootstrap Icons (CDN). Không load Bootstrap, không có navbar. Tự hiển thị flash `status` |
+| `layouts/app.blade.php` | Không còn dùng (chỉ `auth/register.blade.php`, route đang tắt) | CSS viết trong `<style>` (code cũ, xem `css.md`) |
 
 Khung trang admin mới:
 
