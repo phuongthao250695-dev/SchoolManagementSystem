@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\StudentStatus;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Query\Builder;
@@ -124,6 +125,15 @@ class Student extends Model
         }
 
         return $student;
+    }
+
+    /**
+     * Chuyển student sang inactive (thôi học, chuyển trường, tốt nghiệp).
+     */
+    public function inactivateStudent(int $id): void
+    {
+        // Cột status không nằm trong Fillable
+        Student::findOrFail($id)->forceFill(['status' => StudentStatus::Inactive->value])->save();
     }
 
     /**

@@ -4,10 +4,13 @@ namespace App\Http\Controllers\Students;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Students\CreateStudentRequest;
+use App\Http\Requests\Students\CreateStudentStatusRequest;
 use App\Http\Requests\Students\UpdateStudentRequest;
 use App\Models\MClass;
 use App\Models\SearchHistory;
 use App\Models\Student;
+use App\Models\StudentClassHistories;
+use App\Models\StudentStatusHistories;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -215,6 +218,42 @@ class StudentController extends Controller
             report($e);
 
             return redirect()->route('students/edit', ['id' => $id] + $listQuery)->withInput()->with('error', __('custom.error_processing'));
+        }
+    }
+
+    /**
+     * Thêm trạng thái cho student (popup Add Student Status ở students/edit). Xong quay lại màn hình edit.
+     */
+    public function addStatus(CreateStudentStatusRequest $request): RedirectResponse
+    {
+        $params = $request->validated();
+        $redirect = redirect()->route('students/edit', ['id' => $params['student_id']] + $this->listQuery($request));
+
+        // Lịch sử status, students.status và lịch sử class phải cùng thành công hoặc cùng rollback
+        DB::beginTransaction();
+
+        try {
+            $history = (new StudentStatusHistories)->addStatus($params, (int) $request->user()->id);
+
+            if (in_array($history->type, StudentStatusHistories::LEAVING_TYPES, true)) {
+                $this->student->inactivateStudent((int) $params['student_id']);
+                (new StudentClassHistories)->closeCurrentHistory((int) $params['student_id']);
+            }
+
+            DB::commit();
+
+            Log::info('Student status added.', [
+                'student_id' => $history->student_id,
+                'type' => $history->type,
+                'created_by' => $request->user()->id,
+            ]);
+
+            return $redirect->with('status', 'Student status added successfully.');
+        } catch (Throwable $e) {
+            DB::rollBack();
+            report($e);
+
+            return $redirect->withInput()->with('error', __('custom.error_processing'));
         }
     }
 

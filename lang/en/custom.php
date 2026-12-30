@@ -9,6 +9,14 @@ return [
 	'homeroom_teacher_invalid' => 'The selected homeroom teacher is invalid.',
 	'homeroom_class_not_assigned' => 'You are not currently the homeroom teacher of any class.',
 	'semester_date_range' => 'End date must be on or after start date.',
+	// Type của student_status_histories (popup Add Student Status ở students/edit)
+	'student_status_type' => [
+	    'temporarily_absent' => 'Temporarily Absent',
+	    'suspended' => 'Suspended',
+	    'withdrawn' => 'Withdrawn',
+	    'transferred' => 'Transferred',
+	    'graduated' => 'Graduated',
+	],
 	'subject_code_exists' => 'This subject code already exists.',
 	'user_inactive_confirm_title' => 'Inactive User',
 	'user_inactive_confirm_message' => 'Are you sure you want to inactive this user?',

@@ -120,6 +120,9 @@
         </section>
 
         <div class="d-flex flex-wrap justify-content-end gap-2 mt-4">
+            <button id="btnAddStudentStatus" type="button" class="btn btn-outline-primary me-auto">
+                <i class="bi bi-plus-circle me-1"></i>Add Student Status
+            </button>
             <a href="{{ route('students', $listQuery) }}" class="btn btn-outline-secondary">
                 <i class="bi bi-x-lg me-1"></i>Cancel
             </a>
@@ -128,6 +131,8 @@
             </button>
         </div>
     </form>
+
+    @include('students.partials.add-status-popup')
 
     @include('components.common.confirm-popup')
 @endsection

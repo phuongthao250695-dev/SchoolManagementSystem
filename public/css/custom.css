@@ -720,3 +720,12 @@ body.teacher-popup-open {
 .assignment-popup-body {
     padding: 1rem 1.5rem;
 }
+
+/* Popup Add Student Status: thấp hơn datepicker (1060) để lịch hiện phía trên popup */
+.student-status-popup {
+    z-index: 1050;
+}
+
+.student-status-popup .assignment-popup-body {
+    overflow-y: auto;
+}

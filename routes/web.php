@@ -76,6 +76,7 @@ Route::middleware('auth')->group(function () {
             Route::post('students/store', [StudentController::class, 'store'])->name('students/store');
             Route::match(['get', 'post'], 'students/edit', [StudentController::class, 'edit'])->name('students/edit');
             Route::post('students/update', [StudentController::class, 'update'])->name('students/update');
+            Route::post('students/add-status', [StudentController::class, 'addStatus'])->name('students/add-status');
             Route::post('students/class-options', [StudentController::class, 'classOptions'])->name('students/class-options');
             Route::any('subjects', [SubjectController::class, 'index'])->name('subjects');
             Route::post('subjects/search', [SubjectController::class, 'search'])->name('subjects/search');
