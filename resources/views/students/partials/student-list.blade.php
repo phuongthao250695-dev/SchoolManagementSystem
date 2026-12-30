@@ -10,12 +10,11 @@
                 @include('components.common.sortable-th', ['paginator' => $students, 'field' => 'class_code', 'label' => 'Class Code'])
                 @include('components.common.sortable-th', ['paginator' => $students, 'field' => 'school_year', 'label' => 'School Year'])
                 <th scope="col" class="text-center">Edit</th>
-                <th scope="col" class="text-center">Delete</th>
             </tr>
         </thead>
         <tbody>
             @forelse ($students as $student)
-                <tr @class(['table-secondary' => $student['del_flg']])>
+                <tr>
                     <td class="fw-semibold">{{ $student['student_code'] }}</td>
                     <td>{{ $student['full_name'] }}</td>
                     <td>{{ \App\Enums\StudentGender::tryFrom((string) $student['gender'])?->label() ?? '—' }}</td>
@@ -39,30 +38,10 @@
                             </button>
                         </form>
                     </td>
-                    <td class="text-center">
-                        {{-- Xóa: mở popup confirm (components/common/confirm-popup), đồng ý mới submit form --}}
-                        <form action="{{ route('students/delete') }}" method="POST" class="d-inline">
-                            @csrf
-                            <input type="hidden" name="id" value="{{ $student['id'] }}">
-                            <input type="hidden" name="{{ config('pagination.per_page_param') }}" value="{{ $students->perPage() }}">
-                            <input type="hidden" name="sort" value="{{ request('sort') }}">
-                            <input type="hidden" name="direction" value="{{ request('direction') }}">
-                            <button type="button"
-                                    class="btn btn-sm btn-outline-danger js-confirm-popup"
-                                    title="Delete"
-                                    @disabled($student['del_flg'])
-                                    aria-label="Delete {{ $student['full_name'] }}"
-                                    data-confirm-title="Delete Student"
-                                    data-confirm-message="Are you sure you want to delete student &quot;{{ $student['full_name'] }}&quot;?"
-                                    data-confirm-text="Delete">
-                                <i class="bi bi-trash3"></i>
-                            </button>
-                        </form>
-                    </td>
                 </tr>
             @empty
                 <tr>
-                    <td colspan="9" class="text-center text-body-secondary py-5">
+                    <td colspan="8" class="text-center text-body-secondary py-5">
                         No students found.
                     </td>
                 </tr>

@@ -15,8 +15,6 @@
             <input type="hidden" name="{{ $queryName }}" value="{{ $queryValue }}">
         @endforeach
 
-        {{-- Student đã xóa: fieldset disabled khóa toàn bộ input, select, select2 --}}
-        <fieldset @disabled($del_flg)>
         <section class="card panel-card">
             <div class="card-header panel-header">
                 <h3 class="panel-title mb-0"><i class="bi bi-person-vcard me-2"></i>Student Information</h3>
@@ -117,66 +115,19 @@
                             <div class="invalid-feedback d-block">{{ $message }}</div>
                         @enderror
                     </div>
-                    @if ($del_flg)
-                        <div class="col-12 col-md-6">
-                            <label for="del_at" class="form-label small fw-semibold text-body-secondary">Deleted At</label>
-                            <input type="text" id="del_at" value="{{ formatDate($del_at) }}" class="form-control" disabled>
-                        </div>
-                        <div class="col-12 col-md-6">
-                            <label for="del_by" class="form-label small fw-semibold text-body-secondary">Deleted By</label>
-                            <input type="text" id="del_by" value="{{ $del_by_name ?? '—' }}" class="form-control" disabled>
-                        </div>
-                    @endif
                 </div>
             </div>
         </section>
-        </fieldset>
 
         <div class="d-flex flex-wrap justify-content-end gap-2 mt-4">
-            {{-- Submit form #studentDeleteForm sau khi xác nhận trên popup --}}
-            <button type="button" class="btn btn-outline-danger me-auto js-confirm-popup" form="studentDeleteForm"
-                    @disabled($del_flg)
-                    data-confirm-title="Delete Student"
-                    data-confirm-message="Are you sure you want to delete student &quot;{{ $full_name }}&quot;?"
-                    data-confirm-text="Delete">
-                <i class="bi bi-trash3 me-1"></i>Delete
-            </button>
-            {{-- Chỉ hiện khi student đã xóa và còn trong thời hạn khôi phục --}}
-            @if ($canRestore)
-                <button type="button" class="btn btn-outline-success js-confirm-popup" form="studentRestoreForm"
-                        data-confirm-title="Restore Student"
-                        data-confirm-message="Are you sure you want to restore student &quot;{{ $full_name }}&quot;?"
-                        data-confirm-text="Restore">
-                    <i class="bi bi-arrow-counterclockwise me-1"></i>Restore
-                </button>
-            @endif
             <a href="{{ route('students', $listQuery) }}" class="btn btn-outline-secondary">
                 <i class="bi bi-x-lg me-1"></i>Cancel
             </a>
-            <button id="btnSaveStudent" type="submit" class="btn btn-primary" @disabled($del_flg)>
+            <button id="btnSaveStudent" type="submit" class="btn btn-primary">
                 <i class="bi bi-floppy me-1"></i>Save
             </button>
         </div>
     </form>
-
-    {{-- Form xóa tách riêng vì không được lồng form trong form edit --}}
-    <form id="studentDeleteForm" method="POST" action="{{ route('students/delete') }}">
-        @csrf
-        <input type="hidden" name="id" value="{{ $id }}">
-        @foreach ($listQuery as $queryName => $queryValue)
-            <input type="hidden" name="{{ $queryName }}" value="{{ $queryValue }}">
-        @endforeach
-    </form>
-
-    @if ($canRestore)
-        <form id="studentRestoreForm" method="POST" action="{{ route('students/restore') }}">
-            @csrf
-            <input type="hidden" name="id" value="{{ $id }}">
-            @foreach ($listQuery as $queryName => $queryValue)
-                <input type="hidden" name="{{ $queryName }}" value="{{ $queryValue }}">
-            @endforeach
-        </form>
-    @endif
 
     @include('components.common.confirm-popup')
 @endsection

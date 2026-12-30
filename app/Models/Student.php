@@ -5,14 +5,10 @@ namespace App\Models;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Query\Builder;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 class Student extends Model
 {
-    // Chỉ khôi phục được student đã xóa không quá số năm này
-    private const RESTORE_LIMIT_YEARS = 5;
-
     protected $fillable = [
         'student_code',
         'full_name',
@@ -76,12 +72,8 @@ class Student extends Model
                 's.parent_phone',
                 's.parent_email',
                 's.class_id',
-                's.del_flg',
-                's.del_at',
-                's.del_by',
-                'u.name as del_by_name',
+                's.status',
             )
-            ->leftJoin('users as u', 'u.id', '=', 's.del_by')
             ->where('s.id', $id)
             ->first();
 
@@ -90,7 +82,7 @@ class Student extends Model
 
     /**
      * Cập nhật student. Đổi class thì sinh lại student_code theo class mới và ghi lịch sử class.
-     * Trả về false nếu không tìm thấy student hoặc class, hoặc student đã bị xóa.
+     * Trả về false nếu không tìm thấy student hoặc class, hoặc student không ở trạng thái status = 0.
      * Phải gọi trong DB transaction (khóa dòng class như insert()).
      * Khóa cả dòng student để 2 request đổi class cùng lúc không tạo ra 2 dòng lịch sử đang mở.
      *
@@ -101,7 +93,7 @@ class Student extends Model
         $student = Student::query()->lockForUpdate()->find($id);
         $class = MClass::query()->where('del_flg', 0)->lockForUpdate()->find((int) ($params['class_id'] ?? 0));
 
-        if ($student === null || $student->del_flg || $class === null) {
+        if ($student === null || (int) $student->status !== 0 || $class === null) {
             return false;
         }
 
@@ -135,56 +127,6 @@ class Student extends Model
     }
 
     /**
-     * Xóa mềm student. Trả về false nếu không tìm thấy hoặc đã bị xóa (giữ nguyên người + ngày xóa đầu tiên).
-     */
-    public function deleteStudent(int $id, int $deletedBy): Student|false
-    {
-        $student = Student::find($id);
-
-        if ($student === null || $student->del_flg) {
-            return false;
-        }
-
-        // Các cột del_* không nằm trong Fillable, chỉ được ghi qua chức năng xóa
-        $student->forceFill([
-            'del_flg' => 1,
-            'del_at' => now()->toDateString(),
-            'del_by' => $deletedBy,
-        ])->save();
-
-        return $student;
-    }
-
-    /**
-     * Ngày xóa còn trong thời hạn khôi phục hay không (đúng ngày tròn 5 năm vẫn được).
-     */
-    public function canRestore(?string $deletedAt): bool
-    {
-        if (empty($deletedAt)) {
-            return false;
-        }
-
-        return Carbon::parse($deletedAt)->addYearsNoOverflow(self::RESTORE_LIMIT_YEARS)->gte(today());
-    }
-
-    /**
-     * Khôi phục student đã xóa: chỉ đặt del_flg = 0, giữ nguyên del_at và del_by.
-     * Trả về false nếu không tìm thấy, chưa bị xóa hoặc đã quá thời hạn khôi phục.
-     */
-    public function restoreStudent(int $id): Student|false
-    {
-        $student = Student::find($id);
-
-        if ($student === null || ! $student->del_flg || ! $this->canRestore($student->del_at)) {
-            return false;
-        }
-
-        $student->forceFill(['del_flg' => 0])->save();
-
-        return $student;
-    }
-
-    /**
      * 'CL' . class id . '-' . class_name . '-' . số thứ tự, vd CL2-10A2-1.
      * Số thứ tự lấy từ bộ đếm m_classes.last_student_no, chỉ tăng nên không cấp lại mã cũ.
      * Lưu student lỗi thì transaction rollback cả bộ đếm.
@@ -199,7 +141,7 @@ class Student extends Model
     }
 
     /**
-     * Student chưa bị xóa của 1 class (màn hình classes/edit): không phân trang, không sort.
+     * Student status = 0 của 1 class (màn hình classes/edit): không phân trang, không sort.
      *
      * @return array<int, array<string, mixed>>
      */
@@ -215,7 +157,7 @@ class Student extends Model
                 's.address',
             )
             ->where('s.class_id', $classId)
-            ->where('s.del_flg', 0)
+            ->where('s.status', 0)
             ->orderBy('s.id')
             ->get()
             ->map(fn ($item) => (array) $item)
@@ -223,18 +165,18 @@ class Student extends Model
     }
 
     /**
-     * Student có thuộc class và chưa bị xóa hay không.
+     * Student có thuộc class và đang ở status = 0 hay không.
      */
     public function existsInClass(int $studentId, int $classId): bool
     {
         return Student::where('id', $studentId)
             ->where('class_id', $classId)
-            ->where('del_flg', 0)
+            ->where('status', 0)
             ->exists();
     }
 
     /**
-     * Student chưa bị xóa của 1 class, sắp xếp theo student_code tăng dần (màn hình nhập điểm): không phân trang.
+     * Student status = 0 của 1 class, sắp xếp theo student_code tăng dần (màn hình nhập điểm): không phân trang.
      * Left join student_scores của teaching assignment hiện tại (student_score_id = null khi chưa có điểm).
      *
      * @return array<int, array<string, mixed>>
@@ -249,7 +191,7 @@ class Student extends Model
             })
             ->select('s.id', 's.student_code', 's.full_name', 's.gender', 'ss.id as student_score_id', 'ss.total_score')
             ->where('s.class_id', $classId)
-            ->where('s.del_flg', 0)
+            ->where('s.status', 0)
             ->orderBy('s.student_code')
             ->orderBy('s.id')
             ->get()
@@ -258,7 +200,7 @@ class Student extends Model
     }
 
     /**
-     * Student chưa bị xóa của 1 class, sắp xếp theo student_code tăng dần (màn hình student_scores): không phân trang.
+     * Student status = 0 của 1 class, sắp xếp theo student_code tăng dần (màn hình student_scores): không phân trang.
      *
      * @return array<int, array<string, mixed>>
      */
@@ -267,7 +209,7 @@ class Student extends Model
         return DB::table('students as s')
             ->select('s.id', 's.student_code', 's.full_name', 's.gender')
             ->where('s.class_id', $classId)
-            ->where('s.del_flg', 0)
+            ->where('s.status', 0)
             ->orderBy('s.student_code')
             ->orderBy('s.id')
             ->get()
@@ -300,7 +242,6 @@ class Student extends Model
                 's.gender',
                 's.address',
                 's.class_id',
-                's.del_flg',
                 'c.class_name',
                 'c.class_code',
                 'c.school_year',
@@ -325,11 +266,6 @@ class Student extends Model
 
         if (isset($params['class_id']) && filter_var($params['class_id'], FILTER_VALIDATE_INT) !== false) {
             $query->where('s.class_id', (int) $params['class_id']);
-        }
-
-        // Chỉ lọc khi chọn 0 hoặc 1, giá trị "all" lấy toàn bộ
-        if (isset($params['del_flg']) && in_array($params['del_flg'], ['0', '1'], true)) {
-            $query->where('s.del_flg', (int) $params['del_flg']);
         }
 
         return $query;

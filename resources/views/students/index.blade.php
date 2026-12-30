@@ -48,16 +48,6 @@
                             'searchPlaceholder' => 'Enter class name or code',
                         ])
                     </div>
-                    <div class="col-12 col-md-6 col-xl-4">
-                        <span class="form-label small fw-semibold text-body-secondary d-block">Delete Flag</span>
-                        @foreach (['all' => 'All', '0' => 'Active', '1' => 'Inactive'] as $value => $label)
-                            <div class="form-check form-check-inline">
-                                <input type="radio" id="search_del_flg_{{ $value }}" name="del_flg" value="{{ $value }}" class="form-check-input"
-                                    @checked((string) old('del_flg', $search['del_flg'] ?? 'all') === (string) $value)>
-                                <label for="search_del_flg_{{ $value }}" class="form-check-label">{{ $label }}</label>
-                            </div>
-                        @endforeach
-                    </div>
                 </div>
 
                 <div class="d-flex flex-wrap justify-content-end gap-2 mt-4">
@@ -96,8 +86,6 @@
             </div>
         </div>
     </section>
-
-    @include('components.common.confirm-popup')
 @endsection
 
 @push('scripts')
@@ -171,9 +159,7 @@
 
         // Reset: xóa giá trị các field (giữ nguyên CSRF/hidden input) rồi gửi lại
         $('#btnResetSearch').on('click', function () {
-            // Bỏ qua radio: val('') sẽ ghi đè value của radio
-            $form.find('input, select').not('[type="hidden"], [type="radio"]').val('');
-            $('#search_del_flg_all').prop('checked', true);
+            $form.find('input, select').not('[type="hidden"]').val('');
             // Giá trị select2 nằm trong hidden input nên phải xóa riêng
             window.CommonSelect2.clear('#classSelect');
             searchStudents();

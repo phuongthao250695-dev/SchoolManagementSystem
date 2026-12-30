@@ -110,7 +110,7 @@ class StudentClassHistoryTest extends TestCase
     public function test_backfill_creates_one_history_from_created_at_and_can_run_twice(): void
     {
         $student = Student::create(['student_code' => 'S1', 'full_name' => 'Old', 'class_id' => $this->class->id]);
-        $student->forceFill(['created_at' => '2025-03-10 09:00:00', 'del_flg' => 1])->save();
+        $student->forceFill(['created_at' => '2025-03-10 09:00:00'])->save();
         $withoutClass = Student::create(['student_code' => 'S2', 'full_name' => 'No class']);
 
         $migration = require database_path('migrations/2026_12_30_100000_backfill_student_class_histories.php');

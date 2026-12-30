@@ -77,7 +77,7 @@ class EditMClassTest extends TestCase
 
         $student = Student::create(['student_code' => 'S-ACTIVE', 'full_name' => 'Active', 'date_of_birth' => '2010-03-25', 'class_id' => $class->id]);
         Student::create(['student_code' => 'S-DELETED', 'full_name' => 'Deleted', 'class_id' => $class->id])
-            ->forceFill(['del_flg' => 1])->save();
+            ->forceFill(['status' => 1])->save();
         Student::create(['student_code' => 'S-OTHER', 'full_name' => 'Other', 'class_id' => $other->id]);
 
         $this->actingAs($this->admin)->post(route('classes/edit'), ['id' => $class->id])
